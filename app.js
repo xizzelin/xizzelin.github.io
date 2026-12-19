@@ -2390,7 +2390,7 @@
           <button class="more-tile" data-view="posture"><span class="more-tile-icon">${icon('posture', 19)}</span><span><strong>体态评估</strong><small>轻量自评与改善方案</small></span></button>
           <button class="more-tile" data-view="coach"><span class="more-tile-icon">${icon('chat', 19)}</span><span><strong>AI 教练</strong><small>温柔 / 严格 / 闺蜜 / 专业</small></span></button>
           <button class="more-tile" data-action="open-settings"><span class="more-tile-icon">${icon('edit', 19)}</span><span><strong>编辑档案</strong><small>目标、训练与周期设置</small></span></button>
-          <button class="more-tile" data-action="open-ai-settings-modal"><span class="more-tile-icon">${icon('sparkles', 19)}</span><span><strong>AI 拍照识别</strong><small>华为云 MaaS 视觉模型设置</small></span></button>
+          <button class="more-tile" data-action="open-ai-settings-modal"><span class="more-tile-icon">${icon('sparkles', 19)}</span><span><strong>AI 拍照识别</strong><small>DeepSeek 开放平台视觉模型设置</small></span></button>
           <button class="more-tile" data-action="open-share"><span class="more-tile-icon">${icon('share', 19)}</span><span><strong>分享卡片</strong><small>生成今日打卡图片</small></span></button>
           <button class="more-tile" data-action="show-about"><span class="more-tile-icon">${icon('book', 19)}</span><span><strong>关于与声明</strong><small>产品说明与健康边界</small></span></button>
         </div>
@@ -2407,7 +2407,7 @@
       <div class="modal-body">
         <div class="stack">
           <div class="notice soft">${icon('leaf', 15)}<span>以《中国居民膳食指南（2022）》为营养内容框架参考，结合周期化训练、女性生理周期、体态管理、身体数据追踪和 AI 陪伴。</span></div>
-          <p style="color:var(--text-soft);font-size:12.5px;line-height:1.75">当前版本是一个可离线运行的本地演示应用，包含个性化训练计划、拍照识别（可接入华为云 MaaS 视觉模型，未配置时使用示例模拟）、营养图表、生理周期管理、身体数据与照片对比、体态自评、AI 教练对话、打卡与分享卡片。除主动配置并触发的 AI 拍照识别外，所有数据仅保存在此浏览器的 localStorage 中，不会上传服务器。</p>
+          <p style="color:var(--text-soft);font-size:12.5px;line-height:1.75">当前版本是一个可离线运行的本地演示应用，包含个性化训练计划、拍照识别（可接入 DeepSeek 开放平台视觉模型 deepseek-flash，未配置时使用示例模拟）、营养图表、生理周期管理、身体数据与照片对比、体态自评、AI 教练对话、打卡与分享卡片。除主动配置并触发的 AI 拍照识别外，所有数据仅保存在此浏览器的 localStorage 中，不会上传服务器。</p>
           <div class="notice warn">${icon('alert', 15)}<span>健康声明：本应用提供一般健康、运动与饮食参考，不构成医疗诊断或治疗建议；周期预测不可作为避孕依据。孕期/产后、未成年人、慢性病患者或有进食障碍史的用户，请在医生或注册营养师指导下使用。</span></div>
           <p class="help-text">版本：MVP v1.0 · 2026-12-19 · 轻塑 LumiFit 项目</p>
         </div>
@@ -2500,12 +2500,12 @@
         : `<div class="upload-zone">
             ${icon('camera', 30)}
             <strong>上传一张餐食照片</strong>
-            <p>${aiOn ? '尽量俯拍、光线充足，最好包含餐具或手掌作为份量参照。照片会压缩后发送给视觉模型识别食物与热量。' : '尽量俯拍、光线充足，最好包含餐具或手掌作为份量参照。配置华为云 MaaS API Key 后可直接识别照片中的饮食与热量。'}</p>
+            <p>${aiOn ? '尽量俯拍、光线充足，最好包含餐具或手掌作为份量参照。照片会压缩后发送给视觉模型识别食物与热量。' : '尽量俯拍、光线充足，最好包含餐具或手掌作为份量参照。配置 DeepSeek API Key 后可直接识别照片中的饮食与热量。'}</p>
             <button class="btn btn-primary btn-sm" type="button" data-action="trigger-meal-photo">${icon('camera', 14)} 选择 / 拍摄餐食照片</button>
           </div>`;
       const aiBarHtml = `<div class="ai-scan-bar ${aiOn ? 'ready' : ''}">
           <span class="ai-scan-status">${icon('sparkles', 15)} ${aiOn ? `AI 识别已启用 · ${esc(aiConfig.model)}` : 'AI 识别未配置 · 当前为示例模拟'}</span>
-          <button class="link-btn" type="button" data-action="open-ai-settings">${icon('settings', 13)} ${aiOn ? '模型设置' : '配置华为云 API Key'}</button>
+          <button class="link-btn" type="button" data-action="open-ai-settings">${icon('settings', 13)} ${aiOn ? '模型设置' : '配置 DeepSeek API Key'}</button>
         </div>
         ${mm.showAiSettings ? aiSettingsFieldsHtml('meal') : ''}`;
       const sampleHtml = `<div class="sample-meals">
@@ -2542,8 +2542,8 @@
         </div>`;
       } else {
         resultHtml = aiOn
-          ? `<div class="notice soft" style="margin-top:14px">${icon('info', 15)}<span>选择照片后会压缩并发送给华为云 MaaS 视觉模型（${esc(aiConfig.model)}）识别，结果仅供参考，请确认或修正后保存。</span></div>`
-          : `<div class="notice soft" style="margin-top:14px">${icon('info', 15)}<span>当前未配置华为云 MaaS API Key，拍照后会使用示例餐食模拟识别结果；配置 Key 后即可真实识别照片中的食物与热量。</span></div>`;
+          ? `<div class="notice soft" style="margin-top:14px">${icon('info', 15)}<span>选择照片后会压缩并发送给 DeepSeek 开放平台视觉模型（${esc(aiConfig.model)}）识别，结果仅供参考，请确认或修正后保存。</span></div>`
+          : `<div class="notice soft" style="margin-top:14px">${icon('info', 15)}<span>当前未配置 DeepSeek API Key，拍照后会使用示例餐食模拟识别结果；配置后即可真实识别照片中的食物与热量。</span></div>`;
       }
       bodyHtml = `<input id="meal-photo-input" type="file" accept="image/*" class="sr-only" aria-label="选择餐食照片">
         ${aiBarHtml}
@@ -2581,14 +2581,16 @@
     renderMealModal();
   }
 
-  /* ---------- AI 拍照识别（华为云 ModelArts Studio / MaaS，OpenAI 兼容接口） ---------- */
+  /* ---------- AI 拍照识别（DeepSeek 开放平台，OpenAI 兼容接口） ---------- */
 
   const AI_CONFIG_KEY = 'lumifit_ai_config_v1';
   const AI_DEFAULT_CONFIG = {
-    baseUrl: 'https://api.modelarts-maas.com/v1',
+    baseUrl: 'https://api.deepseek.com',
     apiKey: '',
-    model: 'qwen2.5-vl-72b-instruct'
+    model: 'deepseek-flash'
   };
+  const AI_LEGACY_BASE_URLS = ['https://api.modelarts-maas.com/v1'];
+  const AI_LEGACY_MODELS = ['qwen2.5-vl-72b-instruct', 'qwen2.5-vl-32b-instruct', 'qwen2.5-vl-7b-instruct'];
   const MEAL_AI_PROMPT = [
     '你是一名营养师助手。请识别这张餐食照片中的食物，并估算这一餐（按照片中可见的总份量）的热量和营养素。',
     '只输出一个 JSON 对象，不要输出任何其他文字，不要使用 Markdown 代码块。格式：',
@@ -2602,10 +2604,15 @@
 
   function normalizeAiConfig(raw) {
     const cfg = raw && typeof raw === 'object' ? raw : {};
+    let baseUrl = typeof cfg.baseUrl === 'string' && cfg.baseUrl.trim() ? cfg.baseUrl.trim().replace(/\/+$/, '') : AI_DEFAULT_CONFIG.baseUrl;
+    let model = typeof cfg.model === 'string' && cfg.model.trim() ? cfg.model.trim() : AI_DEFAULT_CONFIG.model;
+    // 旧版默认接入华为云 MaaS：自动迁移为 DeepSeek 开放平台默认配置
+    if (AI_LEGACY_BASE_URLS.indexOf(baseUrl) !== -1) baseUrl = AI_DEFAULT_CONFIG.baseUrl;
+    if (AI_LEGACY_MODELS.indexOf(model) !== -1) model = AI_DEFAULT_CONFIG.model;
     return {
-      baseUrl: typeof cfg.baseUrl === 'string' && cfg.baseUrl.trim() ? cfg.baseUrl.trim().replace(/\/+$/, '') : AI_DEFAULT_CONFIG.baseUrl,
+      baseUrl: baseUrl,
       apiKey: typeof cfg.apiKey === 'string' ? cfg.apiKey.trim() : '',
-      model: typeof cfg.model === 'string' && cfg.model.trim() ? cfg.model.trim() : AI_DEFAULT_CONFIG.model
+      model: model
     };
   }
 
@@ -2706,7 +2713,7 @@
     };
   }
 
-  function extractHuaweiErrorMessage(data, raw) {
+  function extractAiErrorMessage(data, raw) {
     if (data) {
       if (data.error && typeof data.error === 'object') {
         const msg = data.error.message || data.error.msg || data.error.code;
@@ -2732,7 +2739,8 @@
       },
       body: JSON.stringify({
         model: aiConfig.model,
-        temperature: 0.1,
+        thinking: { type: 'disabled' },
+        temperature: 0.2,
         stream: false,
         messages: [{
           role: 'user',
@@ -2771,7 +2779,7 @@
     }
     if (!aiConfig.apiKey) {
       ui.mealModal.analyzing = false;
-      ui.mealModal.error = '还没有配置华为云 MaaS API Key';
+      ui.mealModal.error = '还没有配置 DeepSeek API Key';
       renderMealModal();
       return;
     }
@@ -2786,7 +2794,7 @@
       });
     }).then(function (result) {
       if (!result.ok) {
-        throw new Error('模型接口返回错误（' + result.status + '）：' + extractHuaweiErrorMessage(result.data, result.raw));
+        throw new Error('模型接口返回错误（' + result.status + '）：' + extractAiErrorMessage(result.data, result.raw));
       }
       const message = result.data && result.data.choices && result.data.choices[0] && result.data.choices[0].message;
       const content = message ? message.content : '';
@@ -2858,24 +2866,23 @@
 
   function aiSettingsFieldsHtml(context) {
     return `<div class="ai-settings-panel">
-        <div class="notice soft">${icon('shield', 15)}<span>API Key 只保存在你本机浏览器（localStorage），仅在你点击识别时随请求直接发送给华为云，不经过本应用服务器。建议创建专用 API Key，不要填写主账号的永久 AK/SK。</span></div>
+        <div class="notice soft">${icon('shield', 15)}<span>API Key 只保存在你本机浏览器（localStorage），仅在你点击识别时随请求直接发送给 DeepSeek 开放平台，不经过本应用服务器。建议创建专用 API 密钥并设置用量限额。</span></div>
         <div class="field" style="margin-top:12px"><label for="ai-api-key">API Key</label>
-          <input class="input" id="ai-api-key" type="password" autocomplete="off" spellcheck="false" placeholder="在华为云控制台 ModelArts Studio → API Key 中创建" value="${esc(aiConfig.apiKey)}">
+          <input class="input" id="ai-api-key" type="password" autocomplete="off" spellcheck="false" placeholder="在 DeepSeek 开放平台 platform.deepseek.com → API keys 中创建" value="${esc(aiConfig.apiKey)}">
         </div>
-        <div class="field" style="margin-top:12px"><label for="ai-model">视觉模型名称 / ID</label>
-          <input class="input" id="ai-model" type="text" autocomplete="off" spellcheck="false" list="ai-model-options" placeholder="例如 qwen2.5-vl-72b-instruct" value="${esc(aiConfig.model)}">
+        <div class="field" style="margin-top:12px"><label for="ai-model">视觉模型</label>
+          <input class="input" id="ai-model" type="text" autocomplete="off" spellcheck="false" list="ai-model-options" placeholder="deepseek-flash" value="${esc(aiConfig.model)}">
           <datalist id="ai-model-options">
-            <option value="qwen2.5-vl-72b-instruct"></option>
-            <option value="qwen2.5-vl-32b-instruct"></option>
-            <option value="qwen2.5-vl-7b-instruct"></option>
+            <option value="deepseek-flash"></option>
+            <option value="deepseek-v4-flash-vision-exp"></option>
           </datalist>
-          <p class="help-text" style="margin-top:6px">模型 ID 以华为云控制台里显示的为准，可随时在这里修改。</p>
+          <p class="help-text" style="margin-top:6px">默认 deepseek-flash（支持图片输入）；请以 DeepSeek 开放平台文档为准，可随时在这里修改。</p>
         </div>
         <details class="ai-advanced" style="margin-top:10px"${context === 'modal' ? ' open' : ''}>
           <summary>高级：接口地址（Base URL）</summary>
           <div class="field" style="margin-top:8px"><label for="ai-base-url">Base URL</label>
             <input class="input" id="ai-base-url" type="text" autocomplete="off" spellcheck="false" value="${esc(aiConfig.baseUrl)}">
-            <p class="help-text" style="margin-top:6px">默认 https://api.modelarts-maas.com/v1 ，一般无需修改；如使用自建 OpenAI 兼容推理服务可在此替换。</p>
+            <p class="help-text" style="margin-top:6px">默认 https://api.deepseek.com ，一般无需修改；也可替换为其他 OpenAI 兼容接口地址。</p>
           </div>
         </details>
         <div class="form-actions" style="margin-top:14px">
@@ -2888,7 +2895,7 @@
   function openAiSettingsModal() {
     openModal(`<div class="modal-card medium">
       <div class="modal-header">
-        <div><h2 class="modal-title">AI 拍照识别设置</h2><p class="modal-subtitle">接入华为云 ModelArts Studio（MaaS）视觉模型</p></div>
+        <div><h2 class="modal-title">AI 拍照识别设置</h2><p class="modal-subtitle">接入 DeepSeek 开放平台视觉模型（deepseek-flash）</p></div>
         <button class="modal-close" data-action="close-modal" aria-label="关闭">${icon('close', 16)}</button>
       </div>
       <div class="modal-body">
@@ -3776,7 +3783,7 @@
         }
         base = base.replace(/\/+$/, '');
         if (key && !model) {
-          showToast('请填写视觉模型名称 / ID（以华为云控制台为准）', 'warn');
+          showToast('请填写视觉模型名称（如 deepseek-flash）', 'warn');
           return;
         }
         aiConfig = {
@@ -3816,7 +3823,7 @@
           if (!aiConfig.apiKey) {
             ui.mealModal.showAiSettings = true;
             renderMealModal();
-            showToast('请先配置华为云 MaaS API Key', 'warn');
+            showToast('请先配置 DeepSeek API Key', 'warn');
           } else {
             analyzeMealPhotoWithAI(ui.mealModal.file);
           }
