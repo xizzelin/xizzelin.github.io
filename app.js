@@ -28,6 +28,7 @@
     trash: '<path d="M4 7h16M9 7V4h6v3M6.5 7l1 14h9l1-14M10 11v6M14 11v6"/>',
     close: '<path d="m6 6 12 12M18 6 6 18"/>',
     chevronRight: '<path d="m9 5 7 7-7 7"/>',
+    chevronLeft: '<path d="m15 5-7 7 7 7"/>',
     shield: '<path d="M12 3 4.5 6v5.5c0 4.2 3 7.6 7.5 9.5 4.5-1.9 7.5-5.3 7.5-9.5V6L12 3Z"/><path d="m8.5 12 2.3 2.3 4.7-4.8"/>',
     heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/>',
     chart: '<path d="M4 20V5M4 20h16M8 16v-4M12 16V8M16 16v-6M20 16v-2"/>',
@@ -873,31 +874,48 @@
     return maps[count] || maps[5];
   }
 
-  function getWeeklyPlan() {
-    const dates = getWeekDates();
+  function getFocusList() {
     const activeDays = getActiveDayIndices(state.profile.daysPerWeek);
     let focuses = Array.isArray(state.profile.focus) && state.profile.focus.length ? state.profile.focus.slice() : ['全身紧致'];
     if (focuses.length < activeDays.length) focuses.push('全身紧致');
     if (focuses.length < activeDays.length) focuses.push('体态改善');
-    let focusIndex = 0;
+    return focuses;
+  }
+
+  function normalizeDateKey(key) {
+    const text = String(key || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return todayKey();
+    const parts = text.split('-').map(Number);
+    const date = new Date(parts[0], parts[1] - 1, parts[2]);
+    if (Number.isNaN(date.getTime()) || date.getFullYear() !== parts[0] || date.getMonth() !== parts[1] - 1 || date.getDate() !== parts[2]) return todayKey();
+    return text;
+  }
+
+  function getPlanForDate(dateKeyInput) {
+    const dateKey = normalizeDateKey(dateKeyInput);
+    const date = parseKey(dateKey);
+    const weekdayIndex = (date.getDay() + 6) % 7; // 周一=0 … 周日=6
     const weekLabels = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
-    return dates.map(function (dateKey, index) {
-      const isToday = dateKey === todayKey();
-      let plan;
-      if (activeDays.indexOf(index) !== -1) {
-        const focus = focuses[focusIndex % focuses.length];
-        focusIndex += 1;
-        plan = buildPlan(focus, { dateKey: dateKey, isToday: isToday });
-      } else {
-        plan = buildRecoveryPlan(dateKey, isToday);
-      }
-      plan.dateKey = dateKey;
-      plan.weekday = weekLabels[index];
-      plan.isToday = isToday;
-      const log = state.training.logs[dateKey];
-      plan.completed = log && !log.isFragment ? log : null;
-      return plan;
-    });
+    const isToday = dateKey === todayKey();
+    const activeDays = getActiveDayIndices(state.profile.daysPerWeek);
+    const activePos = activeDays.indexOf(weekdayIndex);
+    let plan;
+    if (activePos !== -1) {
+      const focuses = getFocusList();
+      plan = buildPlan(focuses[activePos % focuses.length], { dateKey: dateKey, isToday: isToday });
+    } else {
+      plan = buildRecoveryPlan(dateKey, isToday);
+    }
+    plan.dateKey = dateKey;
+    plan.weekday = weekLabels[weekdayIndex];
+    plan.isToday = isToday;
+    const log = state.training.logs[dateKey];
+    plan.completed = log && !log.isFragment ? log : null;
+    return plan;
+  }
+
+  function getWeeklyPlan() {
+    return getWeekDates().map(function (dateKey) { return getPlanForDate(dateKey); });
   }
 
   function getTodayPlan() {
@@ -1418,13 +1436,83 @@
     </div>`;
   }
 
-  function viewTraining() {
-    const week = getWeeklyPlan();
-    const todayPlan = week.find(function (day) { return day.isToday; }) || week[0];
-    if (!ui.selectedPlanDate || !week.some(function (day) { return day.dateKey === ui.selectedPlanDate; })) {
-      ui.selectedPlanDate = todayPlan.dateKey;
+  function getCalendarCursorKey() {
+    const raw = String(ui.calendarCursor || '').slice(0, 7);
+    if (/^\d{4}-\d{2}$/.test(raw)) return raw + '-01';
+    const selected = normalizeDateKey(ui.selectedPlanDate || todayKey());
+    return selected.slice(0, 7) + '-01';
+  }
+
+  function renderTrainingCalendar(selectedDateKey) {
+    const cursorKey = getCalendarCursorKey();
+    const cursor = parseKey(cursorKey);
+    const year = cursor.getFullYear();
+    const month = cursor.getMonth(); // 0-11
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const firstWeekday = (new Date(year, month, 1).getDay() + 6) % 7; // 周一=0
+    const today = todayKey();
+    const isCurrentMonth = cursorKey.slice(0, 7) === today.slice(0, 7);
+    let completedCount = 0;
+    let plannedCount = 0;
+    let restCount = 0;
+    const cells = [];
+    for (let i = 0; i < firstWeekday; i += 1) cells.push('<span class="cal-day cal-empty" aria-hidden="true"></span>');
+    for (let dayNum = 1; dayNum <= daysInMonth; dayNum += 1) {
+      const dateKey = year + '-' + pad2(month + 1) + '-' + pad2(dayNum);
+      const plan = getPlanForDate(dateKey);
+      const isToday = dateKey === today;
+      const isSelected = dateKey === selectedDateKey;
+      const isPast = dateKey < today;
+      if (plan.completed) completedCount += 1;
+      if (plan.isRecovery) restCount += 1; else plannedCount += 1;
+      const badgeText = plan.completed ? '已完成' : (plan.isRecovery ? '恢复' : plan.badge);
+      const statusText = plan.completed ? '已完成' : (plan.isRecovery ? '恢复日' : '训练日 · ' + plan.badge);
+      const classes = [
+        'cal-day',
+        plan.isRecovery ? 'is-rest' : 'is-plan',
+        plan.completed ? 'is-done' : '',
+        isToday ? 'is-today' : '',
+        isSelected ? 'is-selected' : '',
+        isPast && !plan.completed ? 'is-past' : '',
+        !isPast ? 'is-future' : ''
+      ].filter(Boolean).join(' ');
+      cells.push(`<button class="${classes}" data-action="select-plan" data-date="${dateKey}" aria-pressed="${isSelected}"${isToday ? ' aria-current="date"' : ''} aria-label="${month + 1}月${dayNum}日 ${esc(plan.weekday)}，${esc(statusText)}${isToday ? '，今天' : ''}">
+        <span class="cal-date">${dayNum}</span>
+        <span class="cal-badge">${esc(badgeText)}</span>
+      </button>`);
     }
-    const selected = week.find(function (day) { return day.dateKey === ui.selectedPlanDate; }) || todayPlan;
+    while (cells.length % 7 !== 0) cells.push('<span class="cal-day cal-empty" aria-hidden="true"></span>');
+    const rate = plannedCount ? Math.min(100, Math.round(completedCount / plannedCount * 100)) : 0;
+    return `<section class="card train-cal" aria-label="训练日历">
+      <div class="train-cal-head">
+        <button class="cal-nav-btn" data-action="cal-prev" aria-label="上个月">${icon('chevronLeft', 18)}</button>
+        <div class="train-cal-title">
+          <h3>${year}年${month + 1}月</h3>
+          <span class="small muted">点任意一天查看那天练什么</span>
+        </div>
+        <button class="cal-nav-btn" data-action="cal-next" aria-label="下个月">${icon('chevronRight', 18)}</button>
+        <button class="btn btn-secondary btn-sm cal-today-btn" data-action="cal-today" ${isCurrentMonth ? 'aria-current="true"' : ''}>回到今天</button>
+      </div>
+      <div class="cal-weekhead" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+      <div class="cal-grid" role="group" aria-label="${year}年${month + 1}月训练安排">${cells.join('')}</div>
+      <div class="train-cal-foot">
+        <div class="cal-legend" aria-hidden="true">
+          <span><i class="legend-swatch done"></i>已完成</span>
+          <span><i class="legend-swatch plan"></i>训练日</span>
+          <span><i class="legend-swatch rest"></i>恢复日</span>
+          <span><i class="legend-swatch today-ring"></i>今天</span>
+        </div>
+        <p class="cal-stats"><span class="cal-nowrap">本月已完成 <strong>${completedCount}</strong> 天</span> · <span class="cal-nowrap">训练日 <strong>${plannedCount}</strong> 天</span> · <span class="cal-nowrap">恢复 <strong>${restCount}</strong> 天</span> · <span class="cal-nowrap">完成率 <strong>${rate}%</strong></span></p>
+      </div>
+    </section>`;
+  }
+
+  function viewTraining() {
+    if (!ui.selectedPlanDate || !/^\d{4}-\d{2}-\d{2}$/.test(String(ui.selectedPlanDate))) {
+      ui.selectedPlanDate = todayKey();
+    }
+    ui.selectedPlanDate = normalizeDateKey(ui.selectedPlanDate);
+    const selected = getPlanForDate(ui.selectedPlanDate);
     const adjustment = state.training.adjustment || { mode: 'normal', feedback: '适中', note: '' };
     const activeDays = getActiveDayIndices(state.profile.daysPerWeek);
 
@@ -1444,27 +1532,13 @@
         <button class="btn btn-secondary" data-action="open-settings">${icon('edit', 16)} 调整计划</button>
       </section>
 
-      <section class="week-strip" aria-label="本周训练安排">
-        ${week.map(function (day) {
-          const classes = [
-            'week-day',
-            day.isRecovery ? 'rest' : 'active',
-            day.isToday ? 'today' : '',
-            day.completed ? 'done' : ''
-          ].join(' ');
-          return `<button class="${classes}" data-action="select-plan" data-date="${day.dateKey}" aria-pressed="${day.dateKey === selected.dateKey}">
-            <span class="week-label">${esc(day.weekday)}</span>
-            <span class="week-date">${parseKey(day.dateKey).getDate()}</span>
-            <span class="week-focus">${day.completed ? '已完成' : esc(day.isRecovery ? '恢复' : day.badge)}</span>
-          </button>`;
-        }).join('')}
-      </section>
+      ${renderTrainingCalendar(selected.dateKey)}
 
       <div class="training-layout">
         <section class="card plan-detail">
           <div class="plan-header">
             <div>
-              <span class="eyebrow">${esc(selected.weekday)}${selected.isToday ? ' · 今天' : ''} · ${esc(selected.focus)}</span>
+              <span class="eyebrow">${esc(selected.weekday)} · ${parseKey(selected.dateKey).getMonth() + 1}月${parseKey(selected.dateKey).getDate()}日${selected.isToday ? ' · 今天' : ''} · ${esc(selected.focus)}</span>
               <h2>${esc(selected.title)}</h2>
               <div class="plan-meta">
                 <span class="pill">${esc(selected.intensity)}</span>
@@ -4334,7 +4408,21 @@
         renderApp(true);
         break;
       case 'select-plan':
-        ui.selectedPlanDate = el.dataset.date;
+        ui.selectedPlanDate = normalizeDateKey(el.dataset.date);
+        ui.calendarCursor = ui.selectedPlanDate.slice(0, 7) + '-01';
+        renderApp(true);
+        break;
+      case 'cal-prev':
+      case 'cal-next': {
+        const cursor = parseKey(getCalendarCursorKey());
+        const offset = action === 'cal-prev' ? -1 : 1;
+        ui.calendarCursor = toKey(new Date(cursor.getFullYear(), cursor.getMonth() + offset, 1));
+        renderApp(true);
+        break;
+      }
+      case 'cal-today':
+        ui.calendarCursor = todayKey().slice(0, 7) + '-01';
+        ui.selectedPlanDate = todayKey();
         renderApp(true);
         break;
       case 'start-today-workout': {
@@ -4343,7 +4431,7 @@
         break;
       }
       case 'start-plan': {
-        const plan = getWeeklyPlan().find(function (day) { return day.dateKey === el.dataset.date; });
+        const plan = getPlanForDate(el.dataset.date);
         if (plan) openSessionModal(Object.assign({}, plan, { isFragment: false }), el.dataset.mode);
         break;
       }
