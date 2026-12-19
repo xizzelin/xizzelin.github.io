@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#FAF7F2">
+  <meta name="description" content="轻塑 LumiFit —— 以中国居民膳食指南为指导的女性健身、饮食、生理周期与体态陪伴助手。">
+  <title>轻塑 LumiFit · 女性健身与饮食陪伴助手</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="侧边导航">
+      <a class="brand" href="#today" data-view="today" aria-label="轻塑 LumiFit 首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <circle cx="24" cy="24" r="22" fill="#F2E5E2"/>
+            <path d="M31.5 12.5C21.5 13.3 14.5 18.7 15 27.1c.3 4.8 4.1 8.4 8.8 8.4 8.4 0 11.3-10.1 7.7-23Z" fill="#A9B8A4"/>
+            <path d="M17 33.5c3.4-5.2 7.4-9.2 12.7-12.4" stroke="#FAF7F2" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="34.5" cy="15" r="3.5" fill="#EAD6D4"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>LumiFit</strong>
+          <span>轻塑 · 女性健身助手</span>
+        </span>
+      </a>
+      <nav class="side-nav" id="side-nav" aria-label="主导航"></nav>
+      <div class="side-footer">
+        <div class="profile-mini" id="profile-mini"></div>
+        <p class="privacy-line">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          数据仅保存在此浏览器本地
+        </p>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar" id="topbar"></header>
+      <main class="content" id="main-content" tabindex="-1">
+        <div class="loading-card">正在准备你的轻塑计划…</div>
+      </main>
+      <footer class="app-footer">
+        <p>轻塑 LumiFit 提供一般健康与运动参考，不替代医生或注册营养师建议 · 经期预测仅供参考，不可作为避孕依据</p>
+      </footer>
+    </div>
+
+    <nav class="mobile-nav" id="mobile-nav" aria-label="移动端主导航"></nav>
+  </div>
+
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+  <div id="modal-root"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
