@@ -128,9 +128,9 @@
       key: 'menstrual',
       name: '经期',
       daysLabel: '第 1–5 天',
-      color: '#D9A3A0',
-      bg: '#F6E6E3',
-      ink: '#8C5B56',
+      color: '#CC9A95',
+      bg: '#F8ECEA',
+      ink: '#8A5852',
       icon: 'moon',
       summary: '允许自己慢下来，轻柔活动就好。',
       reassurance: '经期体重轻微波动很常见，不代表你变胖了。今天以舒适为先，不用硬撑。',
@@ -142,9 +142,9 @@
       key: 'follicular',
       name: '卵泡期',
       daysLabel: '经期后至排卵前',
-      color: '#8FA68B',
-      bg: '#E8EFE5',
-      ink: '#5E745B',
+      color: '#93BEB8',
+      bg: '#E6F1EF',
+      ink: '#37625E',
       icon: 'leaf',
       summary: '精力正在回升，适合稳步建立力量。',
       reassurance: '卵泡期通常更适合学习新动作和逐步加量，把注意力放在动作质量和规律上。',
@@ -156,9 +156,9 @@
       key: 'ovulation',
       name: '排卵期',
       daysLabel: '排卵日前后',
-      color: '#C49E7A',
-      bg: '#F4E9DD',
-      ink: '#8C6848',
+      color: '#D2B48C',
+      bg: '#F6EEE2',
+      ink: '#7E6039',
       icon: 'sun',
       summary: '能量感通常不错，按计划完成就好。',
       reassurance: '排卵期精力常较好，但不需要额外加练；热身充分、动作稳定比追求强度更重要。',
@@ -170,9 +170,9 @@
       key: 'luteal',
       name: '黄体期',
       daysLabel: '排卵后至下次经期前',
-      color: '#B49BA9',
-      bg: '#F0E8EE',
-      ink: '#775E6D',
+      color: '#B6989F',
+      bg: '#F4ECEE',
+      ink: '#7A5C66',
       icon: 'flower',
       summary: '允许食欲和体重有小波动，稳住节奏。',
       reassurance: '黄体期食欲上升、水肿和体重波动都很常见，它们不是失败，也不需要用额外节食来抵消。',
@@ -184,8 +184,8 @@
       key: 'off',
       name: '未开启周期管理',
       daysLabel: '随时可开启',
-      color: '#B9B1A8',
-      bg: '#F1ECE5',
+      color: '#C9BFB4',
+      bg: '#F3EEE8',
       ink: '#7D756D',
       icon: 'cycle',
       summary: '你可以在周期页面记录经期，获得更贴合身体的建议。',
@@ -214,12 +214,12 @@
   ];
 
   const RECIPES = [
-    { id: 'r1', name: '香煎鸡胸藜麦沙拉', desc: '鸡胸肉煎香切片，搭配藜麦、圣女果和生菜，油醋汁少量即可。', calories: 480, protein: 38, minutes: 15, tags: ['高蛋白', '减脂', '15分钟'], category: '减脂', emoji: '🥗', bg: 'linear-gradient(135deg,#E7EFE4,#F6ECE7)' },
-    { id: 'r2', name: '番茄虾仁豆腐煲', desc: '番茄酸甜打底，加入虾仁和嫩豆腐，暖胃又有饱腹感。', calories: 360, protein: 32, minutes: 18, tags: ['高蛋白', '暖食', '经期友好'], category: '经期', emoji: '🍲', bg: 'linear-gradient(135deg,#F5E7E2,#F1EDE5)' },
-    { id: 'r3', name: '燕麦酸奶莓果碗', desc: '无糖酸奶搭配燕麦、蓝莓和少量坚果碎，5 分钟就能完成。', calories: 320, protein: 18, minutes: 5, tags: ['快手', '早餐', '高纤维'], category: '快手', emoji: '🥣', bg: 'linear-gradient(135deg,#F1E8DC,#EEF2E8)' },
-    { id: 'r4', name: '牛油果鸡蛋全麦吐司', desc: '全麦吐司铺上牛油果泥和水煮蛋，撒黑胡椒，简单又顶饱。', calories: 390, protein: 22, minutes: 8, tags: ['快手', '早餐', '10分钟'], category: '快手', emoji: '🥑', bg: 'linear-gradient(135deg,#E8EFE5,#F3E9DD)' },
-    { id: 'r5', name: '彩椒牛肉荞麦便当', desc: '瘦牛肉配彩椒和荞麦面，适合作为工作日减脂便当。', calories: 520, protein: 35, minutes: 20, tags: ['减脂便当', '高蛋白', '工作日'], category: '减脂', emoji: '🍱', bg: 'linear-gradient(135deg,#F4E5DF,#EAE8E0)' },
-    { id: 'r6', name: '南瓜小米粥配蒸蛋', desc: '温热软糯的南瓜小米粥搭配滑嫩蒸蛋，经期或胃口弱时很合适。', calories: 300, protein: 17, minutes: 20, tags: ['暖胃', '经期友好', '轻负担'], category: '经期', emoji: '🎃', bg: 'linear-gradient(135deg,#F4E8D7,#F5EDE7)' }
+    { id: 'r1', name: '香煎鸡胸藜麦沙拉', desc: '鸡胸肉煎香切片，搭配藜麦、圣女果和生菜，油醋汁少量即可。', calories: 480, protein: 38, minutes: 15, tags: ['高蛋白', '减脂', '15分钟'], category: '减脂', emoji: '🥗', bg: 'linear-gradient(135deg,#E4F0EE,#F8ECEA)' },
+    { id: 'r2', name: '番茄虾仁豆腐煲', desc: '番茄酸甜打底，加入虾仁和嫩豆腐，暖胃又有饱腹感。', calories: 360, protein: 32, minutes: 18, tags: ['高蛋白', '暖食', '经期友好'], category: '经期', emoji: '🍲', bg: 'linear-gradient(135deg,#F8ECEA,#F6EEE2)' },
+    { id: 'r3', name: '燕麦酸奶莓果碗', desc: '无糖酸奶搭配燕麦、蓝莓和少量坚果碎，5 分钟就能完成。', calories: 320, protein: 18, minutes: 5, tags: ['快手', '早餐', '高纤维'], category: '快手', emoji: '🥣', bg: 'linear-gradient(135deg,#F6EEE2,#E4F0EE)' },
+    { id: 'r4', name: '牛油果鸡蛋全麦吐司', desc: '全麦吐司铺上牛油果泥和水煮蛋，撒黑胡椒，简单又顶饱。', calories: 390, protein: 22, minutes: 8, tags: ['快手', '早餐', '10分钟'], category: '快手', emoji: '🥑', bg: 'linear-gradient(135deg,#E4F0EE,#F6EEE2)' },
+    { id: 'r5', name: '彩椒牛肉荞麦便当', desc: '瘦牛肉配彩椒和荞麦面，适合作为工作日减脂便当。', calories: 520, protein: 35, minutes: 20, tags: ['减脂便当', '高蛋白', '工作日'], category: '减脂', emoji: '🍱', bg: 'linear-gradient(135deg,#F8ECEA,#F3EEE8)' },
+    { id: 'r6', name: '南瓜小米粥配蒸蛋', desc: '温热软糯的南瓜小米粥搭配滑嫩蒸蛋，经期或胃口弱时很合适。', calories: 300, protein: 17, minutes: 20, tags: ['暖胃', '经期友好', '轻负担'], category: '经期', emoji: '🎃', bg: 'linear-gradient(135deg,#F6EEE2,#F8EFE6)' }
   ];
 
   const EATING_GUIDES = [
@@ -1058,10 +1058,10 @@
   ];
 
   const METRIC_META = {
-    weight: { label: '体重', unit: 'kg', color: '#8FA68B' },
-    waist: { label: '腰围', unit: 'cm', color: '#C99591' },
-    hip: { label: '臀围', unit: 'cm', color: '#B99979' },
-    thigh: { label: '大腿围', unit: 'cm', color: '#B49BA9' }
+    weight: { label: '体重', unit: 'kg', color: '#6FA19C' },
+    waist: { label: '腰围', unit: 'cm', color: '#C08D88' },
+    hip: { label: '臀围', unit: 'cm', color: '#C2A27C' },
+    thigh: { label: '大腿围', unit: 'cm', color: '#B6989F' }
   };
 
   function renderSidebar() {
@@ -1101,7 +1101,7 @@
     <div class="topbar-right">
       <span class="phase-chip" style="${phaseStyle(info)}"><i class="phase-dot"></i>${esc(info.name)}${cycle.day ? ` · 第 ${cycle.day} 天` : ''}</span>
       <button class="icon-btn" data-action="open-share" aria-label="生成分享卡片" title="生成分享卡片">${icon('share', 17)}</button>
-      <button class="btn btn-sm ${checked ? 'btn-secondary' : 'btn-primary'}" data-action="checkin">${icon('check', 15)} ${checked ? '已打卡' : '今日打卡'}</button>
+      <button class="btn btn-sm btn-soft" data-action="checkin">${icon('check', 15)} ${checked ? '已打卡' : '今日打卡'}</button>
     </div>`;
   }
 
@@ -1125,8 +1125,8 @@
     const options = opts || {};
     const size = options.size || 138;
     const stroke = options.stroke || 10;
-    const color = options.color || '#A9B8A4';
-    const track = options.track || '#EFE8DF';
+    const color = options.color || '#93BEB8';
+    const track = options.track || '#EFE9E1';
     const r = 54;
     const circumference = 2 * Math.PI * r;
     const pct = clamp(Number(percent) || 0, 0, 1);
@@ -1188,7 +1188,7 @@
     for (let i = 0; i <= 4; i += 1) {
       const value = min + ((max - min) * (4 - i)) / 4;
       const gy = top + (innerH * i) / 4;
-      grid.push(`<line x1="${left}" y1="${gy.toFixed(1)}" x2="${width - right}" y2="${gy.toFixed(1)}" stroke="#ECE5DC" stroke-width="1" stroke-dasharray="${i === 4 ? '0' : '3 5'}"/>`);
+      grid.push(`<line x1="${left}" y1="${gy.toFixed(1)}" x2="${width - right}" y2="${gy.toFixed(1)}" stroke="#EFE9E1" stroke-width="1" stroke-dasharray="${i === 4 ? '0' : '3 5'}"/>`);
       grid.push(`<text x="${left - 9}" y="${(gy + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="#8D857D">${value.toFixed(1)}</text>`);
     }
     const linePath = points.map(function (point, index) {
@@ -1271,7 +1271,7 @@
           <h2>${esc(state.profile.name || '小轻')}，今天也轻轻向前一点。</h2>
           <p class="hero-desc">${esc(heroMessage)}</p>
           <div class="hero-actions">
-            <button class="btn btn-primary" data-action="start-today-workout">${icon('dumbbell', 17)} ${plan.completed ? '复盘今日训练' : '开始今日训练'}</button>
+            <button class="btn btn-primary btn-cta" data-action="start-today-workout">${icon('dumbbell', 19)} ${plan.completed ? '复盘今日训练' : '开始训练'}</button>
             <button class="btn btn-secondary" data-action="quick-meal">${icon('camera', 17)} 拍照记一餐</button>
           </div>
           <div class="hero-tags">
@@ -1331,12 +1331,12 @@
             ${plan.note ? `<div class="notice soft plan-note">${icon('info', 15)}<span>${esc(plan.note)}</span></div>` : ''}
             <div class="exercise-preview">
               ${plan.exercises.slice(0, 4).map(function (exercise) {
-                return `<div class="mini-ex"><span class="dot"></span><div><strong>${esc(exercise.name)}</strong><small>${exercise.sets} 组 × ${esc(exercise.reps)} · ${esc(exercise.target)}</small></div></div>`;
+                return `<div class="mini-ex"><span class="dot"></span><div><strong>${esc(exercise.name)}</strong><small><span class="setrep">${exercise.sets} 组 × ${esc(exercise.reps)}</span> · ${esc(exercise.target)}</small></div></div>`;
               }).join('')}
             </div>
             <div class="card-foot">
-              <span class="muted small">${icon('clock', 14)} 约 ${plan.duration} 分钟 · ${plan.exercises.length} 个动作${plan.completed ? ` · 已完成（${esc(plan.completed.feedback)}）` : ''}</span>
-              <button class="btn btn-primary btn-sm" data-action="start-today-workout">${plan.completed ? '再次练习' : '开始训练'} ${icon('arrowRight', 15)}</button>
+              <span class="muted small">${icon('clock', 14)} 约 <span class="num">${plan.duration}</span> 分钟 · <span class="num">${plan.exercises.length}</span> 个动作${plan.completed ? ` · 已完成（${esc(plan.completed.feedback)}）` : ''}</span>
+              <button class="btn btn-soft btn-sm" data-action="start-today-workout">${plan.completed ? '再次练习' : '开始训练'} ${icon('arrowRight', 15)}</button>
             </div>
           </section>
 
@@ -1348,7 +1348,7 @@
             <div class="nutrition-overview">
               ${renderProgressRing(caloriePct, {
                 size: 138,
-                color: '#A9B8A4',
+                color: '#93BEB8',
                 center: `<strong>${Math.round(totals.calories)}</strong><span>目标 ${targets.calories} kcal</span>`
               })}
               <div class="macro-list">
@@ -1403,7 +1403,7 @@
                 return `<div class="badge-item ${badge.unlocked ? '' : 'locked'}" title="${esc(badge.desc)}"><span class="badge-icon">${icon(badge.icon, 14)}</span><span>${esc(badge.label)}</span></div>`;
               }).join('')}
             </div>
-            <button class="btn btn-sm full ${checked ? 'btn-secondary' : 'btn-primary'}" data-action="checkin">${icon('check', 14)} ${checked ? '今日已打卡' : '完成今日打卡'}</button>
+            <button class="btn btn-sm full btn-soft" data-action="checkin">${icon('check', 14)} ${checked ? '今日已打卡' : '完成今日打卡'}</button>
           </section>
 
           <section class="card rhythm-card">
@@ -1583,7 +1583,7 @@
                 <span class="exercise-index">${index + 1}</span>
                 <div class="exercise-info">
                   <div class="exercise-title"><strong>${esc(exercise.name)}</strong><span class="pill">${esc(exercise.target)}</span></div>
-                  <div class="exercise-meta">${exercise.sets} 组 × ${esc(exercise.reps)} · 组间休息 ${esc(exercise.rest)}</div>
+                  <div class="exercise-meta"><span class="setrep">${exercise.sets} 组 × ${esc(exercise.reps)}</span> · 组间休息 ${esc(exercise.rest)}</div>
                   <div class="exercise-tip">${icon('info', 12)}<span>常见错误：${esc(exercise.tip)}</span></div>
                 </div>
               </div>`;
@@ -1592,8 +1592,10 @@
           ${selected.completed ? `<div class="notice soft plan-note">${icon('check', 15)}<span>这一天已完成：${esc(selected.completed.title)} · 反馈「${esc(selected.completed.feedback)}」${selected.completed.feedback ? '，下一次会据此微调强度。' : ''}</span></div>` : ''}
           <div class="card-foot">
             <span class="muted small">${icon('leaf', 14)} 动作质量优先于次数，出现疼痛立即停止。</span>
-            <button class="btn btn-secondary" data-action="start-plan" data-mode="list" data-date="${selected.dateKey}">清单模式</button>
-            <button class="btn btn-primary" data-action="start-plan" data-mode="guided" data-date="${selected.dateKey}">${selected.completed ? '再练一次' : '开始训练'} ${icon('arrowRight', 16)}</button>
+            <div class="card-foot-actions">
+              <button class="btn btn-secondary" data-action="start-plan" data-mode="list" data-date="${selected.dateKey}">清单模式</button>
+              <button class="btn btn-primary btn-cta" data-action="start-plan" data-mode="guided" data-date="${selected.dateKey}">${selected.completed ? '再练一次' : '开始训练'} ${icon('arrowRight', 18)}</button>
+            </div>
           </div>
         </section>
 
@@ -1724,7 +1726,7 @@
             <div class="calorie-hero">
               ${renderProgressRing(caloriePct, {
                 size: 148,
-                color: '#A9B8A4',
+                color: '#93BEB8',
                 center: `<strong>${Math.round(totals.calories)}</strong><span>已摄入 / ${targets.calories} kcal</span>`
               })}
               <div class="calorie-big">
@@ -1795,7 +1797,7 @@
           <section class="card">
             <div class="card-head"><div><span class="eyebrow">饮水记录</span><h3>小口慢饮，别等口渴</h3></div></div>
             <div class="calorie-hero" style="gap:16px">
-              ${renderProgressRing(clamp(water / 8, 0, 1), { size: 108, color: '#A9B8A4', center: `<strong style="font-size:20px">${water}</strong><span>/ 8 杯</span>` })}
+              ${renderProgressRing(clamp(water / 8, 0, 1), { size: 108, color: '#93BEB8', center: `<strong style="font-size:20px">${water}</strong><span>/ 8 杯</span>` })}
               <div class="calorie-big">
                 <strong style="font-size:26px">${water * 250} <small style="font-size:11px;color:var(--muted);font-family:var(--font-sans);font-weight:400">ml</small></strong>
                 <span>女性日常建议约 1500ml，训练或天气炎热时按需增加。</span>
@@ -1971,7 +1973,7 @@
             <div class="metric-icon">${icon(card.icon, 17)}</div>
             <div class="metric-label">${card.label}</div>
             <div class="metric-value">${Number(card.value).toFixed(1)} <small>${card.unit}</small></div>
-            ${hasChange ? `<div class="metric-delta" style="${down ? '' : 'background:var(--oat-soft);color:#86664A'}">${icon(down ? 'arrowDown' : 'arrowUp', 11)} ${Math.abs(change).toFixed(1)} ${card.unit} · 较初始</div>` : ''}
+            ${hasChange ? `<div class="metric-delta" style="${down ? '' : 'background:var(--oat-soft);color:#7E6039'}">${icon(down ? 'arrowDown' : 'arrowUp', 11)} ${Math.abs(change).toFixed(1)} ${card.unit} · 较初始</div>` : ''}
             <div class="stat-meta" style="margin-top:6px">${esc(card.extra)}</div>
           </article>`;
         }).join('')}
@@ -2398,7 +2400,7 @@
       '训练计划会按照你的基础、场地和可用时间自动调整，完成后的感受也会用于更新强度。',
       '生理周期是可选设置。你可以随时跳过或关闭，之后在周期页面补充记录。'
     ];
-    const switchHtml = `<span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" fill="#F2E5E2"/><path d="M31.5 12.5C21.5 13.3 14.5 18.7 15 27.1c.3 4.8 4.1 8.4 8.8 8.4 8.4 0 11.3-10.1 7.7-23Z" fill="#A9B8A4"/><path d="M17 33.5c3.4-5.2 7.4-9.2 12.7-12.4" stroke="#FAF7F2" stroke-width="2.2" stroke-linecap="round"/><circle cx="34.5" cy="15" r="3.5" fill="#EAD6D4"/></svg></span>`;
+    const switchHtml = `<span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" fill="#F5E7E4"/><path d="M31.5 12.5C21.5 13.3 14.5 18.7 15 27.1c.3 4.8 4.1 8.4 8.8 8.4 8.4 0 11.3-10.1 7.7-23Z" fill="#93BEB8"/><path d="M17 33.5c3.4-5.2 7.4-9.2 12.7-12.4" stroke="#FAF7F2" stroke-width="2.2" stroke-linecap="round"/><circle cx="34.5" cy="15" r="3.5" fill="#E8CFCC"/></svg></span>`;
     const closeButton = (editing || state.onboarded) ? `<button class="modal-close" data-action="close-modal" aria-label="关闭" style="margin-left:auto">${icon('close', 16)}</button>` : '';
     const footerLeft = editing ? '' : '<button class="onboarding-skip" data-action="onboarding-skip">先体验示例数据</button>';
     const previous = step > 0 ? `<button class="btn btn-ghost" data-action="onboarding-prev">上一步</button>` : '';
@@ -3349,7 +3351,7 @@
         <div>
           <span class="eyebrow">动作 ${index + 1} · ${esc(exercise.target)}</span>
           <h3>${esc(exercise.name)}</h3>
-          <div class="plan-第三方">
+          <div class="plan-meta">
             <span class="pill">${esc(exercise.reps)}</span>
             <span class="tag">${icon('clock', 13)} 组间休息 ${esc(exercise.rest)}</span>
             <span class="tag">${icon('timer', 13)} ${esc(guide.tempo)}</span>
@@ -3359,7 +3361,7 @@
       </div>
       <div class="set-tracker">
         <div class="set-pills" role="group" aria-label="组数进度">${setPills}</div>
-        <span class="small muted" id="guided-set-text">${session.skipped[index] ? '已跳过，不计入完成组数' : allDone ? '全部组数完成，可以进入下一个动作' : '正在第 ' + (setsDone + 1) + ' 组，共 ' + setsTotal + ' 组'}</span>
+        <span class="small muted" id="guided-set-text">${session.skipped[index] ? '已跳过，不计入完成组数' : allDone ? '全部组数完成，可以进入下一个动作' : '正在第 <span class="num">' + (setsDone + 1) + '</span> 组，共 <span class="num">' + setsTotal + '</span> 组'}</span>
       </div>
       ${guideSectionsHtml(session, exercise, index)}
       ${session.skipArmed ? `<div class="skip-box">
@@ -3368,7 +3370,7 @@
         <div class="segmented">${skipReasons}</div>
         <button class="btn btn-ghost btn-sm" data-action="session-cancel-skip">不跳过了，继续练</button>
       </div>` : ''}
-      ${nextExercise ? `<div class="next-preview">${icon('arrowRight', 15)}<span>下一个：<strong>${esc(nextExercise.name)}</strong> · ${esc(nextExercise.target)} · ${getSetCount(nextExercise)} 组 × ${esc(nextExercise.reps)}</span></div>` : `<div class="next-preview final">${icon('check', 15)}<span>这是最后一个动作，做完就可以记录感受啦</span></div>`}
+      ${nextExercise ? `<div class="next-preview">${icon('arrowRight', 15)}<span>下一个：<strong>${esc(nextExercise.name)}</strong> · ${esc(nextExercise.target)} · <span class="setrep">${getSetCount(nextExercise)} 组 × ${esc(nextExercise.reps)}</span></span></div>` : `<div class="next-preview final">${icon('check', 15)}<span>这是最后一个动作，做完就可以记录感受啦</span></div>`}
       ${plan.note ? `<div class="notice soft">${icon('info', 15)}<span>${esc(plan.note)}</span></div>` : ''}
       <div class="notice safety">${icon('shield', 15)}<span>出现疼痛、眩晕、胸闷或明显不适时请立即停止，不要硬撑。</span></div>
     </div>`;
@@ -3399,7 +3401,7 @@
             <input class="session-checkbox" type="checkbox" data-session-index="${index}" ${done ? 'checked' : ''}>
             <div class="session-exercise-info">
               <strong>${esc(exercise.name)} <span class="pill" style="margin-left:4px">${esc(exercise.target)}</span></strong>
-              <small>${getSetCount(exercise)} 组 × ${esc(exercise.reps)} · 休息 ${esc(exercise.rest)}</small>
+              <small><span class="setrep">${getSetCount(exercise)} 组 × ${esc(exercise.reps)}</span> · 休息 ${esc(exercise.rest)}</small>
               <small>${esc(exercise.tip)}</small>
             </div>
           </label>`;
@@ -3427,7 +3429,7 @@
         <div>
           <span class="eyebrow">${esc(plan.badge || '今日训练')} · ${esc(plan.intensity || '')}</span>
           <h3>${esc(plan.title)}</h3>
-          <p>${plan.exercises.length} 个动作 · 共 ${totalPlanSets(plan)} 组 · 约 ${esc(plan.duration)} 分钟</p>
+          <p><span class="num">${plan.exercises.length}</span> 个动作 · 共 <span class="num">${totalPlanSets(plan)}</span> 组 · 约 <span class="num">${esc(plan.duration)}</span> 分钟</p>
         </div>
         <span class="session-timer" id="session-timer">${fmtElapsed(sessionElapsedMs(session))}</span>
       </div>
@@ -3448,7 +3450,7 @@
       <div class="prep-first">
         <span class="eyebrow">第一个动作先睹为快</span>
         <strong>${esc(plan.exercises[0].name)} · ${esc(plan.exercises[0].target)}</strong>
-        <small>${getSetCount(plan.exercises[0])} 组 × ${esc(plan.exercises[0].reps)} · 休息 ${esc(plan.exercises[0].rest)}</small>
+        <small><span class="setrep">${getSetCount(plan.exercises[0])} 组 × ${esc(plan.exercises[0].reps)}</span> · 休息 ${esc(plan.exercises[0].rest)}</small>
       </div>`;
     const canStart = Boolean(energy) && !pain;
     const footerHtml = `<button class="btn btn-ghost" data-action="close-modal">先不练了</button>
@@ -3753,20 +3755,20 @@
       surface: '#FFFDF9',
       text: '#4A4440',
       muted: '#8D857D',
-      sage: '#A9B8A4',
-      sageDark: '#687B65',
-      pink: '#EAD6D4',
-      pinkDeep: '#C99591',
-      oat: '#D8C7B4',
+      sage: '#93BEB8',
+      sageDark: '#487A75',
+      pink: '#E8CFCC',
+      pinkDeep: '#C08D88',
+      oat: '#D5BC99',
       line: '#E6DED4'
     };
     ctx.fillStyle = colors.bg;
     ctx.fillRect(0, 0, 1080, 1440);
-    ctx.fillStyle = 'rgba(234,214,212,0.58)';
+    ctx.fillStyle = 'rgba(232,207,204,0.58)';
     ctx.beginPath();
     ctx.arc(1010, 46, 220, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = 'rgba(169,184,164,0.24)';
+    ctx.fillStyle = 'rgba(147,190,184,0.24)';
     ctx.beginPath();
     ctx.arc(22, 1398, 230, 0, Math.PI * 2);
     ctx.fill();
@@ -3778,7 +3780,7 @@
 
     ctx.textAlign = 'left';
     ctx.fillStyle = colors.text;
-    ctx.font = '600 58px Georgia, "Microsoft YaHei", serif';
+    ctx.font = '300 58px "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", sans-serif';
     ctx.fillText('LumiFit', 88, 128);
     ctx.fillStyle = colors.muted;
     ctx.font = '400 24px "Microsoft YaHei", "PingFang SC", sans-serif';
@@ -3794,7 +3796,7 @@
     roundRectPath(ctx, 88, 220, pillWidth, 50, 25);
     ctx.fillStyle = 'rgba(255,253,249,0.78)';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(222,213,201,0.9)';
+    ctx.strokeStyle = 'rgba(228,220,210,0.9)';
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.fillStyle = colors.sageDark;
@@ -3852,8 +3854,8 @@
     ctx.fillText(data.bodySummary, 540, 1011);
 
     const quoteGradient = ctx.createLinearGradient(88, 1090, 992, 1320);
-    quoteGradient.addColorStop(0, '#E8EFE5');
-    quoteGradient.addColorStop(1, '#F6E9E6');
+    quoteGradient.addColorStop(0, '#E6F1EF');
+    quoteGradient.addColorStop(1, '#F8ECEA');
     roundRectPath(ctx, 88, 1090, 904, 230, 40);
     ctx.fillStyle = quoteGradient;
     ctx.fill();
