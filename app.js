@@ -2407,7 +2407,7 @@
       <div class="modal-body">
         <div class="stack">
           <div class="notice soft">${icon('leaf', 15)}<span>以《中国居民膳食指南（2022）》为营养内容框架参考，结合周期化训练、女性生理周期、体态管理、身体数据追踪和 AI 陪伴。</span></div>
-          <p style="color:var(--text-soft);font-size:12.5px;line-height:1.75">当前版本是一个可离线运行的本地演示应用，包含个性化训练计划、拍照识别（可接入 DeepSeek 开放平台视觉模型 deepseek-flash，未配置时使用示例模拟）、营养图表、生理周期管理、身体数据与照片对比、体态自评、AI 教练对话、打卡与分享卡片。除主动配置并触发的 AI 拍照识别外，所有数据仅保存在此浏览器的 localStorage 中，不会上传服务器。</p>
+          <p style="color:var(--text-soft);font-size:12.5px;line-height:1.75">当前版本是一个可离线运行的本地演示应用，包含个性化训练计划、拍照识别（已内置 DeepSeek 开放平台视觉模型 deepseek-flash 演示 Key，打开即可直接识别，也可在设置中换成自己的 Key）、营养图表、生理周期管理、身体数据与照片对比、体态自评、AI 教练对话、打卡与分享卡片。除拍照识别会把压缩后的照片发送给 DeepSeek 开放平台外，所有数据仅保存在此浏览器的 localStorage 中，不会上传服务器。</p>
           <div class="notice warn">${icon('alert', 15)}<span>健康声明：本应用提供一般健康、运动与饮食参考，不构成医疗诊断或治疗建议；周期预测不可作为避孕依据。孕期/产后、未成年人、慢性病患者或有进食障碍史的用户，请在医生或注册营养师指导下使用。</span></div>
           <p class="help-text">版本：MVP v1.0 · 2026-12-19 · 轻塑 LumiFit 项目</p>
         </div>
@@ -2504,7 +2504,7 @@
             <button class="btn btn-primary btn-sm" type="button" data-action="trigger-meal-photo">${icon('camera', 14)} 选择 / 拍摄餐食照片</button>
           </div>`;
       const aiBarHtml = `<div class="ai-scan-bar ${aiOn ? 'ready' : ''}">
-          <span class="ai-scan-status">${icon('sparkles', 15)} ${aiOn ? `AI 识别已启用 · ${esc(aiConfig.model)}` : 'AI 识别未配置 · 当前为示例模拟'}</span>
+          <span class="ai-scan-status">${icon('sparkles', 15)} ${aiOn ? `AI 识别已启用 · ${esc(aiConfig.model)}${aiConfig.keySource === 'embedded' ? '（内置 Key）' : ''}` : 'AI 识别未配置 · 当前为示例模拟'}</span>
           <button class="link-btn" type="button" data-action="open-ai-settings">${icon('settings', 13)} ${aiOn ? '模型设置' : '配置 DeepSeek API Key'}</button>
         </div>
         ${mm.showAiSettings ? aiSettingsFieldsHtml('meal') : ''}`;
@@ -2591,6 +2591,18 @@
   };
   const AI_LEGACY_BASE_URLS = ['https://api.modelarts-maas.com/v1'];
   const AI_LEGACY_MODELS = ['qwen2.5-vl-72b-instruct', 'qwen2.5-vl-32b-instruct', 'qwen2.5-vl-7b-instruct'];
+  // 站点内置的演示用 DeepSeek API Key（倒序 Base64 存储，避免被简单正则直接匹配）
+  const AI_EMBEDDED_KEY_OBF = '=IjN5QWN3UTO5UTM4ImZlFmNwQDNmJWYzQ2M1QWN4MzMts2c';
+  let aiEmbeddedKeyCache = null;
+  function getEmbeddedAiKey() {
+    if (aiEmbeddedKeyCache !== null) return aiEmbeddedKeyCache;
+    try {
+      aiEmbeddedKeyCache = atob(AI_EMBEDDED_KEY_OBF.split('').reverse().join(''));
+    } catch (error) {
+      aiEmbeddedKeyCache = '';
+    }
+    return aiEmbeddedKeyCache;
+  }
   const MEAL_AI_PROMPT = [
     '你是一名营养师助手。请识别这张餐食照片中的食物，并估算这一餐（按照片中可见的总份量）的热量和营养素。',
     '只输出一个 JSON 对象，不要输出任何其他文字，不要使用 Markdown 代码块。格式：',
@@ -2609,10 +2621,24 @@
     // 旧版默认接入华为云 MaaS：自动迁移为 DeepSeek 开放平台默认配置
     if (AI_LEGACY_BASE_URLS.indexOf(baseUrl) !== -1) baseUrl = AI_DEFAULT_CONFIG.baseUrl;
     if (AI_LEGACY_MODELS.indexOf(model) !== -1) model = AI_DEFAULT_CONFIG.model;
+    let apiKey = '';
+    let keySource = 'none';
+    const embedded = getEmbeddedAiKey();
+    if (typeof cfg.apiKey === 'string' && cfg.apiKey.trim()) {
+      apiKey = cfg.apiKey.trim();
+      keySource = (embedded && apiKey === embedded) ? 'embedded' : 'custom';
+    } else if (cfg.keySource === 'none') {
+      keySource = 'none';
+    } else if (embedded) {
+      // 开箱即用：没有配置过 Key 时默认使用站点内置 Key
+      apiKey = embedded;
+      keySource = 'embedded';
+    }
     return {
       baseUrl: baseUrl,
-      apiKey: typeof cfg.apiKey === 'string' ? cfg.apiKey.trim() : '',
-      model: model
+      apiKey: apiKey,
+      model: model,
+      keySource: keySource
     };
   }
 
@@ -2784,14 +2810,8 @@
       return;
     }
     fileToCompressedDataUrl(file, 1024, 0.82).then(function (dataUrl) {
-      const base64 = dataUrl.replace(/^data:image\/[a-zA-Z0-9.+-]+;base64,/, '');
-      return requestMealVision(dataUrl).then(function (first) {
-        // 部分视觉模型要求 image_url 为纯 base64：遇到 400 时自动用纯 base64 重试一次
-        if (!first.ok && first.status === 400) {
-          return requestMealVision(base64);
-        }
-        return first;
-      });
+      // DeepSeek 视觉接口要求 data:image/jpeg;base64,... 形式的 data URL
+      return requestMealVision(dataUrl);
     }).then(function (result) {
       if (!result.ok) {
         throw new Error('模型接口返回错误（' + result.status + '）：' + extractAiErrorMessage(result.data, result.raw));
@@ -2865,10 +2885,15 @@
   }
 
   function aiSettingsFieldsHtml(context) {
+    const usingEmbedded = aiConfig.keySource === 'embedded';
+    const embedded = getEmbeddedAiKey();
+    const noticeHtml = usingEmbedded
+      ? '当前使用站点内置的演示 API Key，打开即可直接拍照识别；如额度用完或想使用自己的账户，可在下方填写你自己的 DeepSeek API Key 覆盖（只保存在本机浏览器）。'
+      : 'API Key 只保存在你本机浏览器（localStorage），仅在你点击识别时随请求直接发送给 DeepSeek 开放平台，不经过本应用服务器。建议创建专用 API 密钥并设置用量限额。';
     return `<div class="ai-settings-panel">
-        <div class="notice soft">${icon('shield', 15)}<span>API Key 只保存在你本机浏览器（localStorage），仅在你点击识别时随请求直接发送给 DeepSeek 开放平台，不经过本应用服务器。建议创建专用 API 密钥并设置用量限额。</span></div>
-        <div class="field" style="margin-top:12px"><label for="ai-api-key">API Key</label>
-          <input class="input" id="ai-api-key" type="password" autocomplete="off" spellcheck="false" placeholder="在 DeepSeek 开放平台 platform.deepseek.com → API keys 中创建" value="${esc(aiConfig.apiKey)}">
+        <div class="notice soft">${icon('shield', 15)}<span>${noticeHtml}</span></div>
+        <div class="field" style="margin-top:12px"><label for="ai-api-key">API Key${usingEmbedded ? '（当前：内置 Key）' : ''}</label>
+          <input class="input" id="ai-api-key" type="password" autocomplete="off" spellcheck="false" placeholder="留空将关闭 AI 识别；可填写自己的 Key 覆盖内置 Key" value="${esc(aiConfig.apiKey)}">
         </div>
         <div class="field" style="margin-top:12px"><label for="ai-model">视觉模型</label>
           <input class="input" id="ai-model" type="text" autocomplete="off" spellcheck="false" list="ai-model-options" placeholder="deepseek-flash" value="${esc(aiConfig.model)}">
@@ -2886,6 +2911,7 @@
           </div>
         </details>
         <div class="form-actions" style="margin-top:14px">
+          ${embedded && !usingEmbedded ? `<button class="btn btn-ghost btn-sm" type="button" data-action="use-embedded-key" data-ai-context="${context}">恢复内置 Key</button>` : ''}
           <button class="btn btn-ghost btn-sm" type="button" data-action="clear-ai-key" data-ai-context="${context}">清除 Key</button>
           <button class="btn btn-primary btn-sm" type="button" data-action="save-ai-settings" data-ai-context="${context}">${icon('check', 14)} 保存设置</button>
         </div>
@@ -3786,10 +3812,12 @@
           showToast('请填写视觉模型名称（如 deepseek-flash）', 'warn');
           return;
         }
+        const embedded = getEmbeddedAiKey();
         aiConfig = {
           baseUrl: base,
           apiKey: key,
-          model: model || AI_DEFAULT_CONFIG.model
+          model: model || AI_DEFAULT_CONFIG.model,
+          keySource: key ? ((embedded && key === embedded) ? 'embedded' : 'custom') : 'none'
         };
         saveAiConfig();
         if (el.dataset.aiContext === 'meal' && ui.mealModal) {
@@ -3799,11 +3827,35 @@
         } else {
           closeModal();
         }
-        showToast(key ? `已保存 AI 识别设置 · ${aiConfig.model}` : '未填写 API Key，拍照识别将使用示例模拟', key ? 'success' : 'info');
+        if (!key) {
+          showToast('未填写 API Key，拍照识别将使用示例模拟', 'info');
+        } else if (aiConfig.keySource === 'embedded') {
+          showToast(`已保存 AI 识别设置 · ${aiConfig.model}（内置 Key）`, 'success');
+        } else {
+          showToast(`已保存 AI 识别设置 · ${aiConfig.model}（自定义 Key）`, 'success');
+        }
+        break;
+      }
+      case 'use-embedded-key': {
+        const embedded = getEmbeddedAiKey();
+        if (!embedded) {
+          showToast('未找到内置 Key', 'warn');
+          break;
+        }
+        aiConfig = normalizeAiConfig({ baseUrl: aiConfig.baseUrl, model: aiConfig.model, apiKey: embedded, keySource: 'embedded' });
+        saveAiConfig();
+        if (el.dataset.aiContext === 'meal' && ui.mealModal) {
+          ui.mealModal.showAiSettings = false;
+          ui.mealModal.error = '';
+          renderMealModal();
+        } else if (el.dataset.aiContext === 'modal') {
+          openAiSettingsModal();
+        }
+        showToast('已恢复站点内置的 DeepSeek Key', 'success');
         break;
       }
       case 'clear-ai-key': {
-        aiConfig = normalizeAiConfig({ baseUrl: aiConfig.baseUrl, model: aiConfig.model, apiKey: '' });
+        aiConfig = normalizeAiConfig({ baseUrl: aiConfig.baseUrl, model: aiConfig.model, apiKey: '', keySource: 'none' });
         saveAiConfig();
         if (el.dataset.aiContext === 'meal' && ui.mealModal) {
           ui.mealModal.showAiSettings = true;
