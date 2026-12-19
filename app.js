@@ -1492,7 +1492,8 @@
           ${selected.completed ? `<div class="notice soft plan-note">${icon('check', 15)}<span>这一天已完成：${esc(selected.completed.title)} · 反馈「${esc(selected.completed.feedback)}」${selected.completed.feedback ? '，下一次会据此微调强度。' : ''}</span></div>` : ''}
           <div class="card-foot">
             <span class="muted small">${icon('leaf', 14)} 动作质量优先于次数，出现疼痛立即停止。</span>
-            <button class="btn btn-primary" data-action="start-plan" data-date="${selected.dateKey}">${selected.completed ? '再练一次' : '开始训练'} ${icon('arrowRight', 16)}</button>
+            <button class="btn btn-secondary" data-action="start-plan" data-mode="list" data-date="${selected.dateKey}">清单模式</button>
+            <button class="btn btn-primary" data-action="start-plan" data-mode="guided" data-date="${selected.dateKey}">${selected.completed ? '再练一次' : '开始训练'} ${icon('arrowRight', 16)}</button>
           </div>
         </section>
 
@@ -2966,32 +2967,395 @@
     showToast(`已记录「${meal.name}」${meal.calories} kcal`);
   }
 
+  const GUIDE_DB = {
+    '臀桥': { setup: '仰卧屈膝，双脚与髋同宽踩稳，脚跟略靠近臀部，手臂放身体两侧。', steps: ['呼气时脚跟发力，把髋部顶向天花板，直到膝、髋、肩成一条斜线。', '顶端夹紧臀部停留 1 秒，想象臀部中间夹一张纸。', '吸气缓慢下放，臀部接近地面但不完全放松，重复。'], breath: '顶起时呼气，下放时吸气，不要憋气。', tempo: '起 2 秒 · 顶端停 1 秒 · 下放 2 秒', cues: ['顶端能感觉臀部收紧，而不是腰部酸胀', '膝盖朝向脚尖，不内扣', '下巴微收，肋骨下沉不挺腰'] },
+    '保加利亚分腿蹲': { setup: '面对椅子或沙发边站立，一只脚向后搭在椅面上，身体重心放在前脚。', steps: ['前膝弯曲下蹲，膝盖与脚尖同向，不要超过脚尖太多。', '后膝向地面靠近，但不砸到地面。', '前脚脚跟发力站起，感受臀腿后侧发力。'], breath: '下蹲吸气，站起呼气。', tempo: '下 3 秒 · 起 2 秒，慢比快更重要', cues: ['重心始终在前脚，后脚只是搭放', '躯干微微前倾而不是挺直硬撑', '两侧做完再换边，不要偷懒少做一边'] },
+    '蚌式开合': { setup: '侧卧屈膝屈髋，双脚并拢，头部垫在手臂上或枕头上。', steps: ['双脚并拢的前提下，缓慢抬起上方膝盖，像蚌壳打开。', '骨盆保持稳定不向后翻，不用腰部帮忙。', '缓慢合拢，在顶端稍停后再落下。'], breath: '打开时呼气，合拢时吸气。', tempo: '打开 2 秒 · 停 1 秒 · 合拢 2 秒', cues: ['上方骨盆不翻转', '脚跟始终并拢', '臀部外侧有发热感就对了'] },
+    '跪姿后抬腿': { setup: '四点支撑跪地，双手在肩正下方，膝盖在髋正下方，背部平直。', steps: ['保持骨盆稳定，单腿向后上方抬起，脚心朝向天花板。', '抬到与身体接近一条直线即可，不必追求高度。', '缓慢落下不触地，重复后再换边。'], breath: '抬腿呼气，下落吸气。', tempo: '抬 2 秒 · 落 2 秒', cues: ['不塌腰、不翻转骨盆', '膝盖弯曲角度保持不变', '用臀部发力而不是大腿后侧猛甩'] },
+    '相扑深蹲': { setup: '双脚打开略宽于肩，脚尖自然外展约 30 度，胸口打开。', steps: ['臀部向后向下坐，膝盖与脚尖同向打开。', '蹲到大腿接近与地面平行、内侧有拉伸感即可。', '脚跟发力站起，顶端夹臀。'], breath: '下蹲吸气，站起呼气，可在底部停 1 秒找内收肌发力。', tempo: '下 3 秒 · 停 1 秒 · 起 2 秒', cues: ['膝盖不内扣', '脚跟不离地', '起身用臀腿而不是只伸膝'] },
+    '侧卧抬腿': { setup: '侧卧，双腿伸直叠放，头垫高，下方手臂护头。', steps: ['上方腿绷直缓慢抬起，脚尖朝前。', '抬到与髋同高左右即可，不要超过。', '缓慢下放至接近下方腿，重复。'], breath: '抬起呼气，下放吸气。', tempo: '抬 2 秒 · 落 3 秒', cues: ['骨盆不后翻', '是臀外侧在发力，不是腰在借力', '全程慢，抬太高就不是目标肌群了'] },
+    '站姿提踵': { setup: '站在台阶或地面上，手轻扶墙保持平衡，双脚与髋同宽。', steps: ['缓慢踮起脚跟到最高，在顶端停 1 秒感受小腿收紧。', '下放时控制 2 秒，让小腿有被拉伸的感觉。', '不要快速弹震借力。'], breath: '踮起呼气，下放吸气。', tempo: '起 2 秒 · 停 1 秒 · 落 3 秒', cues: ['膝盖伸直但不锁死', '脚踝走全程活动范围', '可以单脚进阶，但先双脚做稳'] },
+    '大腿前侧拉伸': { setup: '单手扶墙保持平衡，一手向后握住同侧脚踝。', steps: ['脚跟轻轻靠近臀部，直到大腿前侧有温和拉伸感。', '骨盆微收、臀部轻夹，避免腰部前凸代偿。', '保持呼吸，每侧做满时长再换边。'], breath: '拉伸到位后深呼吸，呼气时可再轻进一点点。', tempo: '保持静态，不弹震', cues: ['膝盖不要过度前推或外翻', '只有温和牵拉感，不出现刺痛', '身体保持直立，不侧倾'] },
+    '死虫式': { setup: '仰卧屈髋屈膝 90 度，双臂指向天花板，下背部始终贴地。', steps: ['吸气时一侧手臂后伸过头顶，同侧腿向前下方伸展。', '呼气时收回，换对侧，交替进行。', '全程下背贴地，像核心在“锁住”骨盆。'], breath: '伸展时吸气，收回时呼气，动作越慢核心参与越深。', tempo: '每侧 3–4 秒往返', cues: ['腰部不离地、不反弓', '骨盆不左右晃动', '呼气时肋骨下沉收紧腹横肌'] },
+    '平板支撑': { setup: '前臂撑地，肩在肘正上方，双腿后伸脚尖点地，身体成一条直线。', steps: ['收紧腹部与臀部，把身体绷成一条直线。', '脚跟向后蹬、头顶向前伸，想象身体被两头拉直。', '保持均匀呼吸，到动作变形前结束本组。'], breath: '保持正常呼吸，不要憋气；撑不住时可屈膝跪姿继续。', tempo: '持续保持，变形即停', cues: ['不塌腰、不撅臀', '脖子放松，视线朝地面', '臀部夹紧能保护腰椎'] },
+    '反向卷腹': { setup: '仰卧屈膝，双手放身体两侧，髋屈约 90 度，小腿与地面平行。', steps: ['呼气时用下腹力量把骨盆卷离地面，脚跟指向天花板。', '顶端腰部短暂离地即可，不要甩腿借力。', '吸气缓慢下放，尾骨先着地。'], breath: '卷起时呼气（呼气时腹肌收缩更有效），下放吸气。', tempo: '卷 2 秒 · 落 3 秒', cues: ['主要发力是下腹部不是髋屈肌', '腿不前后摆动', '动作幅度小也没关系，控制比幅度重要'] },
+    '鸟狗式': { setup: '四点支撑，背部平直，收紧腹部像要保护一条放在背上的水杯。', steps: ['同时伸出对侧手臂和腿，保持骨盆水平不旋转。', '伸展到手臂、身体、腿成一条线，停 2 秒。', '缓慢收回换边交替进行。'], breath: '伸展时呼气，收回时吸气。', tempo: '伸 3 秒 · 停 2 秒 · 收 3 秒', cues: ['骨盆像装满水：不左右倾斜', '腰部不塌陷', '伸展够用即可，稳定比高度重要'] },
+    '靠墙天使': { setup: '后脑勺、上背、臀部轻贴墙面，肋骨收拢，双脚离墙一步。', steps: ['双臂贴墙缓慢上滑到头上方成“Y”，手背尽量贴墙。', '再缓慢下滑经过“T”到体侧成“A”。', '全程肋骨不外翻、腰部不前凸。'], breath: '上滑吸气，下滑呼气。', tempo: '上 3 秒 · 下 3 秒', cues: ['后脑和上背尽量保持贴墙', '肩膀远离耳朵，不耸肩', '做不到全程贴墙的位置就到能做的范围'] },
+    '水瓶侧平举': { setup: '双手各握一瓶水（或徒手），站稳，肩膀下沉远离耳朵。', steps: ['手肘微屈，从身体两侧把水瓶抬到与肩同高。', '顶端稍停，感受三角肌中束收紧。', '缓慢下放不要砸下去。'], breath: '抬起呼气，下放吸气。', tempo: '抬 2 秒 · 停 1 秒 · 落 3 秒', cues: ['不耸肩：肩膀始终下沉', '不甩动借力，手臂先抬起再停', '重量宁轻勿重，瓶装水就足够'] },
+    'YTW 伸展': { setup: '站立或俯身，拇指朝上，肩膀下沉。', steps: ['Y：双臂斜上举成 Y，肩胛向后下方滑动。', 'T：双臂侧平举成 T，夹紧肩胛。', 'W：屈肘向后拉成 W，感受菱形肌发力。', '三个字母缓慢连贯地做。'], breath: '每个造型切换时呼气。', tempo: '每个字母停 2 秒', cues: ['幅度不必大，找肩胛滑动感', '不耸肩、不挺腰', '拇指朝上更容易找到正确发力'] },
+    '门框胸肌拉伸': { setup: '面对门框，一手扶框，肘与肩同高，迈步向前。', steps: ['身体缓慢前移，直到胸前有温和牵拉感。', '保持 30 秒，感受胸肌打开、肩膀后展。', '换边重复，不耸肩不憋气。'], breath: '前移时呼气，到位后深呼吸。', tempo: '静态保持，不弹震', cues: ['只有温和拉伸感，不刺痛', '肋骨不外翻', '幅度小一点也有效'] },
+    '开合跳': { setup: '站姿，双臂自然下垂，膝盖微屈，准备起跳。', steps: ['轻跳跃开双脚至略宽于肩，同时双臂上举过头。', '再跳跃并拢，回到起始姿势。', '前脚掌轻柔落地，膝盖保持微屈缓冲。'], breath: '跳开呼气，落下吸气，保持节奏。', tempo: '节奏稳定，落地要软', cues: ['膝盖微屈缓冲，不直腿砸地', '核心收紧，落地声尽量小', '膝盖或脚踝不适时改为踏步开合'] },
+    '椅子深蹲': { setup: '站在椅子前，脚与髋同宽，脚尖微微外展。', steps: ['臀部向后坐，像要坐到椅子上，先碰到椅沿。', '不完全坐下，臀腿发力站起。', '椅子只是安全参考，动作幅度由自己控制。'], breath: '下蹲吸气，站起呼气。', tempo: '下 3 秒 · 起 2 秒', cues: ['膝盖与脚尖同向不内扣', '脚跟不离地', '起身想象把地面向下踩'] },
+    '站姿提膝': { setup: '站稳，核心收紧，双手放体侧或叉腰。', steps: ['单腿屈膝抬向胸口，脚背勾起。', '抬起时腹部收紧，身体不后仰。', '缓慢落下换边，交替进行。'], breath: '抬膝呼气，落下吸气。', tempo: '每侧 2 秒往返', cues: ['身体保持直立不晃', '是腹部在带膝盖，不是甩腿', '扶墙做也可以，不丢人'] },
+    '简易波比': { setup: '站姿，双脚与肩同宽，先做一次俯身支撑版本即可。', steps: ['俯身双手撑地，双脚向后跳（或走到）平板位。', '身体成直线先停稳，再双脚跳回双手旁。', '站起时呼气，可省略跳跃。'], breath: '全程保持呼吸，累了就停下来喘气。', tempo: '质量优先：慢做版本比跳远版本更有效', cues: ['平板位不塌腰', '膝盖不适跳过跳跃部分', '这是高强度动作，量力而行'] },
+    '收下巴练习': { setup: '坐直或站直，目视前方，肩膀放松下沉。', steps: ['像轻轻做出一个双下巴，下巴水平向后滑。', '保持 3 秒，感受颈前深层肌群收紧、后颈拉长。', '放松回正，重复。'], breath: '后滑时呼气，保持时正常呼吸。', tempo: '保持 3 秒后放松', cues: ['头是水平后移，不低头', '用颈前发力，不耸肩', '幅度小也有效，找“长颈”感'] },
+    '猫牛式': { setup: '四点支撑，手在肩下、膝在髋下，背部平直起始。', steps: ['吸气：塌腰抬头，腹部下沉进入“牛式”。', '呼气：拱背低头，下巴找胸口进入“猫式”。', '跟随呼吸缓慢流动，不追求幅度。'], breath: '动作完全跟随呼吸：吸气塌腰，呼气拱背。', tempo: '一个呼吸一个动作', cues: ['只做舒适范围', '肩膀远离耳朵', '感受脊柱逐节活动而不是塌腰'] },
+    '婴儿式': { setup: '跪坐，脚背贴地，双膝自然分开可与髋同宽或更宽。', steps: ['双臂向前伸展，身体前伏贴向大腿。', '额头放松贴地（或垫在手上）。', '缓慢深呼吸，感受腰背被温柔拉长。'], breath: '深而慢的腹式呼吸，呼气时身体再沉一点。', tempo: '静态保持', cues: ['膝盖不适时双膝分开更宽', '不强压身体', '起身时缓慢，避免头晕'] },
+    '仰卧扭转': { setup: '仰卧屈膝，双脚踩地，双臂打开成 T 字。', steps: ['双膝一起倒向一侧，肩膀尽量留在地面。', '感受腰侧与臀部的温和扭转，保持呼吸。', '缓慢回正换边。'], breath: '到位后每次呼气时身体再沉一点点。', tempo: '静态保持，不硬扭', cues: ['肩膀尽量贴地', '膝盖并拢一起倒', '只有温和牵拉感'] },
+    '腹式呼吸': { setup: '仰卧或坐姿，脊柱放松，一手轻放腹部。', steps: ['吸气时腹部轻鼓起（手被推起）。', '呼气缓慢收拢，肋骨向内向下。', '呼气可比吸气稍长，重复 10 次。'], breath: '这就是动作本身：吸 4 秒、呼 6 秒。', tempo: '吸 4 秒 · 呼 6 秒', cues: ['动的是腹部而不是胸口', '肩膀保持放松不耸肩', '头晕时坐下来做并放慢'] },
+    '颈部侧向拉伸': { setup: '坐直，肩膀下沉，目视前方。', steps: ['耳朵慢慢靠近同侧肩膀，另一侧颈部有轻柔牵拉感。', '对侧手可轻放在头侧增加一点点幅度，或只靠自重。', '保持后换边，不快速扳动。'], breath: '保持时深呼吸，呼气时耳朵再靠近一点。', tempo: '静态保持', cues: ['不要用力拉扯头部', '只有温和牵拉感', '感受上斜方肌放松'] },
+    '仰卧休息': { setup: '仰卧，手脚自然打开，盖好毯子，闭眼。', steps: ['什么都不用做。', '允许自己完整地休息到计时结束。'], breath: '自然呼吸即可。', tempo: '2 分钟静态休息', cues: ['休息也是训练的一部分', '不要中途刷手机打断放松'] }
+  };
+
+  function getExerciseGuide(exercise) {
+    const known = GUIDE_DB[exercise.name];
+    if (known) return known;
+    return {
+      setup: '站稳或躺稳，找到不会晃动的起始姿势，先把呼吸放匀。',
+      steps: [
+        '按目标肌群（' + (exercise.target || '目标部位') + '）的方向缓慢发力，先做慢速试探 2 次找发力感。',
+        '确认发力点正确后，再按规定的次数或时长完成本组。',
+        '每一次重复都保持同样的节奏，不要越做越快变形。'
+      ],
+      breath: '发力时呼气、回收时吸气；静态保持时均匀呼吸，不憋气。',
+      tempo: ex.reps && String(ex.reps).indexOf('秒') !== -1 ? '按 ' + ex.reps + ' 的时长完成，保持稳定节奏' : '向心 2 秒 · 离心 3 秒，慢速优先',
+      cues: [
+        exercise.tip || '动作质量优先于次数。',
+        '如果目标部位没有发力感，先停下回想准备姿势再继续。',
+        '出现刺痛立刻停止，其余部位的酸胀感可以观察。'
+      ]
+    };
+  }
+
+  function parseRestSeconds(restText) {
+    const text = String(restText || '');
+    const minMatch = text.match(/([\d.]+)\s*分钟/);
+    if (minMatch) return Math.round(parseFloat(minMatch[1]) * 60);
+    const secMatch = text.match(/(\d+)\s*秒/);
+    if (secMatch) return clamp(parseInt(secMatch[1], 10) || 0, 0, 300);
+    const num = text.match(/(\d+)/);
+    if (num) return clamp(parseInt(num[1], 10) || 0, 0, 300);
+    return 30;
+  }
+
+  function getSetCount(exercise) {
+    const n = Number(exercise.sets != null ? exercise.sets : exercise.baseSets);
+    return clamp(Number.isFinite(n) && n > 0 ? Math.round(n) : 2, 1, 8);
+  }
+
+  function sessionElapsedMs(session) {
+    const now = session.paused && session.pauseStartedAt ? session.pauseStartedAt : Date.now();
+    return Math.max(0, now - session.startTime - (session.pausedMs || 0));
+  }
+
+  function fmtElapsed(ms) {
+    const total = Math.floor(ms / 1000);
+    return pad2(Math.floor(total / 60)) + ':' + pad2(total % 60);
+  }
+
+  function totalPlanSets(plan) {
+    return plan.exercises.reduce(function (sum, ex) { return sum + getSetCount(ex); }, 0);
+  }
+
+  function donePlanSets(session) {
+    return Object.keys(session.setsDone || {}).reduce(function (sum, key) { return sum + (session.setsDone[key] || 0); }, 0);
+  }
+
+  function isExerciseDone(session, index) {
+    const ex = session.plan.exercises[index];
+    if (!ex) return false;
+    if (session.skipped[index]) return true;
+    return (session.setsDone[index] || 0) >= getSetCount(ex);
+  }
+
+  function exerciseStatus(session, index) {
+    if (session.skipped[index]) return 'skipped';
+    if ((session.setsDone[index] || 0) >= getSetCount(session.plan.exercises[index])) return 'done';
+    if (index === session.exIndex) return 'current';
+    return 'todo';
+  }
+
+  function setSessionPaused(session, paused) {
+    if (paused && !session.paused) {
+      session.paused = true;
+      session.pauseStartedAt = Date.now();
+    } else if (!paused && session.paused) {
+      session.pausedMs = (session.pausedMs || 0) + Math.max(0, Date.now() - (session.pauseStartedAt || Date.now()));
+      session.pauseStartedAt = null;
+      session.paused = false;
+    }
+  }
+
   function startSessionTimer() {
     if (sessionTimer) clearInterval(sessionTimer);
     const update = function () {
-      if (!ui.session) return;
+      const session = ui.session;
+      if (!session) return;
       const el = document.getElementById('session-timer');
-      if (!el) return;
-      const elapsed = Math.max(0, Math.floor((Date.now() - ui.session.startTime) / 1000));
-      el.textContent = `${pad2(Math.floor(elapsed / 60))}:${pad2(elapsed % 60)}`;
+      if (el) el.textContent = fmtElapsed(sessionElapsedMs(session));
+      if (session.rest && session.rest.active && !session.paused && session.stage === 'workout') {
+        session.rest.remaining -= 1;
+        if (session.rest.remaining <= 0) {
+          session.rest.active = false;
+          session.rest.remaining = 0;
+          renderSessionModal();
+          return;
+        }
+        const rc = document.getElementById('rest-count');
+        if (rc) rc.textContent = session.rest.remaining + 's';
+        const ring = document.getElementById('rest-ring-fg');
+        if (ring && session.rest.total > 0) {
+          const c = 2 * Math.PI * 54;
+          ring.style.strokeDashoffset = String(c * (1 - session.rest.remaining / session.rest.total));
+        }
+        const bar = document.getElementById('rest-bar-fill');
+        if (bar && session.rest.total > 0) bar.style.width = (session.rest.remaining / session.rest.total * 100).toFixed(1) + '%';
+      }
     };
-    update();
     sessionTimer = window.setInterval(update, 1000);
   }
 
-  function openSessionModal(plan) {
+  function openSessionModal(plan, mode) {
     closeModal();
+    const setsDone = {};
+    plan.exercises.forEach(function (_, i) { setsDone[i] = 0; });
     ui.session = {
       plan: plan,
       completed: new Set(),
+      setsDone: setsDone,
+      skipped: {},
+      checks: {},
       startTime: Date.now(),
-      pausedElapsed: 0,
-      stage: 'workout',
+      pausedMs: 0,
+      pauseStartedAt: Date.now(),
+      paused: true,
+      stage: 'prep',
+      stageBeforeFeedback: 'workout',
+      mode: mode === 'list' ? 'list' : 'guided',
+      exIndex: 0,
+      rest: { active: false, total: 0, remaining: 0, label: '' },
+      prep: { energy: '', space: false, water: false },
+      guideOpen: { setup: true, steps: true, cues: false },
+      skipArmed: false,
       feedback: null,
-      resultNote: ''
+      resultNote: '',
+      summary: null
     };
     renderSessionModal();
     startSessionTimer();
+  }
+
+  function syncListFromGuided(session) {
+    const next = new Set();
+    session.plan.exercises.forEach(function (ex, i) {
+      if (isExerciseDone(session, i) && !session.skipped[i]) next.add(i);
+    });
+    session.completed = next;
+  }
+
+  function syncGuidedFromList(session) {
+    session.plan.exercises.forEach(function (ex, i) {
+      if (session.completed.has(i)) {
+        session.setsDone[i] = getSetCount(ex);
+        delete session.skipped[i];
+      } else if (!isExerciseDone(session, i)) {
+        session.setsDone[i] = 0;
+      }
+    });
+  }
+
+  function guidedHeaderHtml(session) {
+    const plan = session.plan;
+    const total = plan.exercises.length;
+    const dots = plan.exercises.map(function (ex, i) {
+      const status = exerciseStatus(session, i);
+      const label = status === 'done' ? '已完成' : status === 'skipped' ? '已跳过：' + session.skipped[i] : ex.name;
+      return `<button class="ex-dot ${status}" data-action="session-goto" data-index="${i}" aria-label="第 ${i + 1} 个动作 ${esc(ex.name)}，${esc(label)}" title="${esc(ex.name)}"><span>${i + 1}</span></button>`;
+    }).join('');
+    return `<div class="guided-head">
+      <div class="guided-head-top">
+        <span class="session-timer" id="session-timer">${fmtElapsed(sessionElapsedMs(session))}</span>
+        <div class="guided-dots" role="group" aria-label="动作进度，可点击跳转">${dots}</div>
+        <span class="small muted guided-count">${session.exIndex + 1} / ${total}</span>
+      </div>
+      <div class="session-progress"><span style="width:${total ? (donePlanSets(session) / Math.max(1, totalPlanSets(plan)) * 100).toFixed(1) : 0}%"></span></div>
+      <div class="small muted">已完成 ${donePlanSets(session)} / ${totalPlanSets(plan)} 组 · ${session.paused ? '已暂停' : '按自己的节奏来，动作质量优先'}</div>
+    </div>`;
+  }
+
+  function restPanelHtml(session) {
+    const rest = session.rest;
+    if (!rest.active) return '';
+    const c = 2 * Math.PI * 54;
+    const offset = rest.total > 0 ? c * (1 - rest.remaining / rest.total) : 0;
+    return `<div class="rest-panel" role="timer" aria-label="休息倒计时 ${rest.remaining} 秒">
+      <div class="rest-ring-wrap">
+        <svg class="rest-ring" width="128" height="128" viewBox="0 0 128 128" aria-hidden="true">
+          <circle class="rest-ring-bg" cx="64" cy="64" r="54"></circle>
+          <circle id="rest-ring-fg" class="rest-ring-fg" cx="64" cy="64" r="54" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"></circle>
+        </svg>
+        <div class="rest-ring-center"><strong id="rest-count">${rest.remaining}s</strong><small>休息中</small></div>
+      </div>
+      <div class="rest-info">
+        <strong>${esc(rest.label || '喘口气，补充能量')}</strong>
+        <p>趁休息活动一下手腕脚踝，喝口水。下一个动作已经在下面准备好了。</p>
+        <div class="session-progress rest-bar"><span id="rest-bar-fill" style="width:${rest.total ? (rest.remaining / rest.total * 100).toFixed(1) : 0}%"></span></div>
+        <div class="rest-actions">
+          <button class="btn btn-ghost btn-sm" data-action="session-add-rest">再休息 15 秒</button>
+          <button class="btn btn-secondary btn-sm" data-action="session-skip-rest">${icon('arrowRight', 14)} 直接开始</button>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function guideSectionsHtml(session, exercise, index) {
+    const guide = getExerciseGuide(exercise);
+    const open = session.guideOpen;
+    const section = function (key, title, iconName, inner) {
+      const isOpen = Boolean(open[key]);
+      return `<div class="guide-section ${isOpen ? 'open' : ''}">
+        <button class="guide-section-head" data-action="session-toggle-guide" data-key="${key}" aria-expanded="${isOpen}">
+          <span>${icon(iconName, 15)} ${title}</span><span class="guide-chevron">${icon('chevronRight', 14)}</span>
+        </button>
+        ${isOpen ? `<div class="guide-section-body">${inner}</div>` : ''}
+      </div>`;
+    };
+    const checksHtml = guide.cues.map(function (cue, ci) {
+      const checked = Boolean(session.checks[index + ':' + ci]);
+      return `<label class="guide-check ${checked ? 'checked' : ''}">
+        <input type="checkbox" class="guide-check-input" data-ex-index="${index}" data-cue-index="${ci}" ${checked ? 'checked' : ''}>
+        <span>${esc(cue)}</span>
+      </label>`;
+    }).join('');
+    const checkedCount = guide.cues.filter(function (_, ci) { return session.checks[index + ':' + ci]; }).length;
+    return `<div class="guide-box">
+      ${section('setup', '准备姿势', 'target', `<p>${esc(guide.setup)}</p>`)}
+      ${section('steps', '动作步骤', 'play', `<ol class="guide-steps">${guide.steps.map(function (s) { return `<li>${esc(s)}</li>`; }).join('')}</ol><p class="guide-tempo">${icon('timer', 14)} 节奏：${esc(guide.tempo)}</p><p class="guide-breath">${icon('water', 14)} 呼吸：${esc(guide.breath)}</p>`)}
+      ${section('cues', '自我检查（练时对照）', 'eye', `<div class="guide-checks">${checksHtml}</div><p class="small muted" style="margin-top:8px">已勾选 ${checkedCount} / ${guide.cues.length} · 勾选只是提醒自己，不影响完成打卡</p>`)}
+      <div class="notice soft guide-tip">${icon('info', 15)}<span>常见错误：${esc(exercise.tip)}</span></div>
+    </div>`;
+  }
+
+  function renderGuidedWorkout(session) {
+    const plan = session.plan;
+    const index = clamp(session.exIndex, 0, plan.exercises.length - 1);
+    const exercise = plan.exercises[index];
+    const guide = getExerciseGuide(exercise);
+    const setsTotal = getSetCount(exercise);
+    const setsDone = session.setsDone[index] || 0;
+    const allDone = setsDone >= setsTotal || Boolean(session.skipped[index]);
+    const nextExercise = plan.exercises[index + 1] || null;
+    const setPills = Array.from({ length: setsTotal }, function (_, s) {
+      const state = session.skipped[index] ? 'skipped' : s < setsDone ? 'done' : s === setsDone ? 'current' : 'todo';
+      return `<button class="set-pill ${state}" data-action="session-toggle-set" data-set="${s}" aria-pressed="${s < setsDone}" aria-label="第 ${s + 1} 组，${state === 'done' ? '已完成，点击撤销' : '点击完成'}">${state === 'done' ? icon('check', 14) : s + 1}</button>`;
+    }).join('');
+    const skipReasons = ['太难了', '没器械', '时间不够', '身体不适'].map(function (reason) {
+      return `<button class="chip" data-action="session-skip-reason" data-reason="${reason}">${reason}</button>`;
+    }).join('');
+
+    let bodyHtml = guidedHeaderHtml(session) + restPanelHtml(session);
+    bodyHtml += `<div class="guided-exercise">
+      <div class="guided-ex-head">
+        <div>
+          <span class="eyebrow">动作 ${index + 1} · ${esc(exercise.target)}</span>
+          <h3>${esc(exercise.name)}</h3>
+          <div class="plan-第三方">
+            <span class="pill">${esc(exercise.reps)}</span>
+            <span class="tag">${icon('clock', 13)} 组间休息 ${esc(exercise.rest)}</span>
+            <span class="tag">${icon('timer', 13)} ${esc(guide.tempo)}</span>
+          </div>
+        </div>
+        ${session.skipped[index] ? `<span class="pill warn-pill">已跳过 · ${esc(session.skipped[index])}</span>` : allDone ? `<span class="pill">${icon('check', 13)} 本动作完成</span>` : ''}
+      </div>
+      <div class="set-tracker">
+        <div class="set-pills" role="group" aria-label="组数进度">${setPills}</div>
+        <span class="small muted" id="guided-set-text">${session.skipped[index] ? '已跳过，不计入完成组数' : allDone ? '全部组数完成，可以进入下一个动作' : '正在第 ' + (setsDone + 1) + ' 组，共 ' + setsTotal + ' 组'}</span>
+      </div>
+      ${guideSectionsHtml(session, exercise, index)}
+      ${session.skipArmed ? `<div class="skip-box">
+        <strong>跳过这个动作？选一个原因</strong>
+        <p class="small muted">跳过也算数：记录原因后，下次计划会自动避开不合适的做法。</p>
+        <div class="segmented">${skipReasons}</div>
+        <button class="btn btn-ghost btn-sm" data-action="session-cancel-skip">不跳过了，继续练</button>
+      </div>` : ''}
+      ${nextExercise ? `<div class="next-preview">${icon('arrowRight', 15)}<span>下一个：<strong>${esc(nextExercise.name)}</strong> · ${esc(nextExercise.target)} · ${getSetCount(nextExercise)} 组 × ${esc(nextExercise.reps)}</span></div>` : `<div class="next-preview final">${icon('check', 15)}<span>这是最后一个动作，做完就可以记录感受啦</span></div>`}
+      ${plan.note ? `<div class="notice soft">${icon('info', 15)}<span>${esc(plan.note)}</span></div>` : ''}
+      <div class="notice safety">${icon('shield', 15)}<span>出现疼痛、眩晕、胸闷或明显不适时请立即停止，不要硬撑。</span></div>
+    </div>`;
+
+    let footerHtml = `<button class="btn btn-ghost" data-action="close-modal">暂时离开</button>
+      <div class="right guided-foot-actions">
+        <button class="btn btn-ghost" data-action="session-prev-ex" ${index === 0 ? 'disabled' : ''}>上一个</button>
+        ${!allDone ? `<button class="btn btn-secondary" data-action="session-skip-ex">跳过此动作</button>` : ''}
+        ${allDone && nextExercise ? `<button class="btn btn-primary" data-action="session-next-ex">下一个动作 ${icon('arrowRight', 16)}</button>` : allDone ? `<button class="btn btn-primary" data-action="session-finish">${icon('check', 16)} 记录感受</button>` : `<button class="btn btn-primary" data-action="session-complete-set">${icon('check', 16)} 完成第 ${setsDone + 1} 组</button>`}
+      </div>`;
+    return { bodyHtml: bodyHtml, footerHtml: footerHtml };
+  }
+
+  function renderListWorkout(session) {
+    const plan = session.plan;
+    const completedCount = session.completed.size;
+    const pct = plan.exercises.length ? (completedCount / plan.exercises.length) * 100 : 0;
+    const bodyHtml = `<div class="session-head">
+        <div><span class="eyebrow">${esc(plan.badge || '今日训练')} · ${esc(plan.intensity || '')}</span><h3 style="font-family:var(--font-serif);font-size:20px;font-weight:500;margin-top:3px">${esc(plan.title)}</h3></div>
+        <span class="session-timer" id="session-timer">00:00</span>
+      </div>
+      <div class="session-progress"><span id="session-progress-fill" style="width:${pct.toFixed(1)}%"></span></div>
+      <div class="small muted" id="session-progress-text" style="margin-bottom:12px">已完成 ${completedCount} / ${plan.exercises.length} 个动作 · 想要一步步跟练时可切换到「一步一练」</div>
+      <div class="session-exercises">
+        ${plan.exercises.map(function (exercise, index) {
+          const done = session.completed.has(index);
+          return `<label class="session-exercise ${done ? 'done' : ''}">
+            <input class="session-checkbox" type="checkbox" data-session-index="${index}" ${done ? 'checked' : ''}>
+            <div class="session-exercise-info">
+              <strong>${esc(exercise.name)} <span class="pill" style="margin-left:4px">${esc(exercise.target)}</span></strong>
+              <small>${getSetCount(exercise)} 组 × ${esc(exercise.reps)} · 休息 ${esc(exercise.rest)}</small>
+              <small>${esc(exercise.tip)}</small>
+            </div>
+          </label>`;
+        }).join('')}
+      </div>
+      ${plan.note ? `<div class="notice soft" style="margin-top:14px">${icon('info', 15)}<span>${esc(plan.note)}</span></div>` : ''}
+      <div class="notice safety" style="margin-top:12px">${icon('shield', 15)}<span>出现疼痛、眩晕、胸闷或明显不适时请立即停止，不要硬撑。</span></div>`;
+    const footerHtml = `<button class="btn btn-ghost" data-action="close-modal">暂时离开</button>
+      <div class="right"><button class="btn btn-primary" data-action="session-finish">${icon('check', 16)} 完成训练，记录感受</button></div>`;
+    return { bodyHtml: bodyHtml, footerHtml: footerHtml };
+  }
+
+  function renderPrepStage(session) {
+    const plan = session.plan;
+    const energy = session.prep.energy;
+    const pain = energy === '疼痛不适';
+    const energyOptions = [
+      { value: '精力很好', desc: '按计划正常练' },
+      { value: '状态一般', desc: '慢一点做，质量优先' },
+      { value: '有点累', desc: '可以只完成一半，不勉强' },
+      { value: '疼痛不适', desc: '今天先休息，改为记录感受' }
+    ];
+    const bodyHtml = `
+      <div class="prep-summary">
+        <div>
+          <span class="eyebrow">${esc(plan.badge || '今日训练')} · ${esc(plan.intensity || '')}</span>
+          <h3>${esc(plan.title)}</h3>
+          <p>${plan.exercises.length} 个动作 · 共 ${totalPlanSets(plan)} 组 · 约 ${esc(plan.duration)} 分钟</p>
+        </div>
+        <span class="session-timer" id="session-timer">${fmtElapsed(sessionElapsedMs(session))}</span>
+      </div>
+      <div class="mode-switch" role="group" aria-label="训练模式">
+        <button class="${session.mode === 'guided' ? 'on' : ''}" data-action="session-mode" data-mode="guided" aria-pressed="${session.mode === 'guided'}">${icon('play', 14)} 一步一练</button>
+        <button class="${session.mode === 'list' ? 'on' : ''}" data-action="session-mode" data-mode="list" aria-pressed="${session.mode === 'list'}">${icon('check', 14)} 清单模式</button>
+      </div>
+      <p class="small muted">${session.mode === 'guided' ? '一步一练：每次只看一个动作，跟着做完一组、休息倒计时，再进入下一个。' : '清单模式：一次看全部动作，自己勾选完成，适合熟悉的老手。'}</p>
+      <h4 class="prep-q">1. 现在身体感觉怎么样？</h4>
+      <div class="prep-energy">
+        ${energyOptions.map(function (opt) { return `<button class="prep-energy-btn ${energy === opt.value ? 'active' : ''} ${opt.value === '疼痛不适' ? 'danger' : ''}" data-action="session-prep" data-field="energy" data-value="${opt.value}" aria-pressed="${energy === opt.value}"><strong>${opt.value}</strong><small>${opt.desc}</small></button>`; }).join('')}
+      </div>
+      <h4 class="prep-q">2. 练前最后确认</h4>
+      <label class="guide-check ${session.prep.space ? 'checked' : ''}"><input type="checkbox" class="prep-check" data-prep-field="space" ${session.prep.space ? 'checked' : ''}><span>周围有足够活动空间，地面不滑</span></label>
+      <label class="guide-check ${session.prep.water ? 'checked' : ''}"><input type="checkbox" class="prep-check" data-prep-field="water" ${session.prep.water ? 'checked' : ''}><span>水杯放在手边，穿着舒服的衣服</span></label>
+      ${pain ? `<div class="notice safety" style="margin-top:14px">${icon('alert', 15)}<span>已经不舒服了就不要练。今天改为记录感受、注意休息；如果疼痛持续或加重，请咨询医生。</span></div>` : ''}
+      <div class="prep-breath">${icon('water', 16)}<div><strong>先做 3 次慢呼吸</strong><p>吸气 4 秒，呼气 6 秒，肩膀下沉。准备好了再开始，开始后计时才正式计算。</p></div></div>
+      <div class="prep-first">
+        <span class="eyebrow">第一个动作先睹为快</span>
+        <strong>${esc(plan.exercises[0].name)} · ${esc(plan.exercises[0].target)}</strong>
+        <small>${getSetCount(plan.exercises[0])} 组 × ${esc(plan.exercises[0].reps)} · 休息 ${esc(plan.exercises[0].rest)}</small>
+      </div>`;
+    const canStart = Boolean(energy) && !pain;
+    const footerHtml = `<button class="btn btn-ghost" data-action="close-modal">先不练了</button>
+      <div class="right">
+        ${pain ? `<button class="btn btn-primary" data-action="session-pain-rest">${icon('moon', 16)} 今天休息，记录感受</button>` : `<button class="btn btn-primary" data-action="session-start" ${canStart ? '' : 'disabled'}>${icon('play', 16)} ${energy ? '开始一步一练' : '先选身体状态'}</button>`}
+      </div>`;
+    return { bodyHtml: bodyHtml, footerHtml: footerHtml };
   }
 
   function renderSessionModal() {
@@ -3001,38 +3365,30 @@
     const isFragment = Boolean(plan.isFragment);
     let bodyHtml = '';
     let footerHtml = '';
+    let title = '正在训练';
 
-    if (session.stage === 'workout') {
-      const completedCount = session.completed.size;
-      const pct = plan.exercises.length ? (completedCount / plan.exercises.length) * 100 : 0;
-      bodyHtml = `<div class="session-head">
-          <div><span class="eyebrow">${esc(plan.badge || '今日训练')} · ${esc(plan.intensity || '')}</span><h3 style="font-family:var(--font-serif);font-size:20px;font-weight:500;margin-top:3px">${esc(plan.title)}</h3></div>
-          <span class="session-timer" id="session-timer">00:00</span>
-        </div>
-        <div class="session-progress"><span id="session-progress-fill" style="width:${pct.toFixed(1)}%"></span></div>
-        <div class="small muted" id="session-progress-text" style="margin-bottom:12px">已完成 ${completedCount} / ${plan.exercises.length} 个动作 · 按自己的呼吸节奏来</div>
-        <div class="session-exercises">
-          ${plan.exercises.map(function (exercise, index) {
-            const done = session.completed.has(index);
-            return `<label class="session-exercise ${done ? 'done' : ''}">
-              <input class="session-checkbox" type="checkbox" data-session-index="${index}" ${done ? 'checked' : ''}>
-              <div class="session-exercise-info">
-                <strong>${esc(exercise.name)} <span class="pill" style="margin-left:4px">${esc(exercise.target)}</span></strong>
-                <small>${exercise.sets} 组 × ${esc(exercise.reps)} · 休息 ${esc(exercise.rest)}</small>
-                <small>${esc(exercise.tip)}</small>
-              </div>
-            </label>`;
-          }).join('')}
-        </div>
-        ${plan.note ? `<div class="notice soft" style="margin-top:14px">${icon('info', 15)}<span>${esc(plan.note)}</span></div>` : ''}
-        <div class="notice safety" style="margin-top:12px">${icon('shield', 15)}<span>出现疼痛、眩晕、胸闷或明显不适时请立即停止，不要硬撑。</span></div>`;
-      footerHtml = `<button class="btn btn-ghost" data-action="close-modal">暂时离开</button>
-        <div class="right"><button class="btn btn-primary" data-action="session-finish">${icon('check', 16)} 完成训练，记录感受</button></div>`;
+    if (session.stage === 'prep') {
+      title = '训练前准备';
+      const rendered = renderPrepStage(session);
+      bodyHtml = rendered.bodyHtml;
+      footerHtml = rendered.footerHtml;
+    } else if (session.stage === 'workout' && session.mode === 'guided') {
+      const rendered = renderGuidedWorkout(session);
+      bodyHtml = rendered.bodyHtml;
+      footerHtml = rendered.footerHtml;
+      footerHtml = `<button class="btn btn-ghost" data-action="session-toggle-pause">${session.paused ? icon('play', 15) + ' 继续' : icon('timer', 15) + ' 暂停'}</button>` + footerHtml;
+    } else if (session.stage === 'workout') {
+      syncListFromGuided(session);
+      const rendered = renderListWorkout(session);
+      bodyHtml = rendered.bodyHtml;
+      footerHtml = rendered.footerHtml;
     } else if (session.stage === 'feedback') {
+      title = '训练反馈';
+      const summary = session.summary || { setsDone: donePlanSets(session), totalSets: totalPlanSets(plan), skippedCount: Object.keys(session.skipped).length, elapsedText: fmtElapsed(sessionElapsedMs(session)) };
       bodyHtml = `<div class="session-head">
           <div><span class="eyebrow">训练反馈</span><h3 style="font-family:var(--font-serif);font-size:22px;font-weight:500;margin-top:3px">这次练完感觉怎么样？</h3></div>
         </div>
-        <p class="small muted">你的真实感受会用于调整下一次训练的组数、强度和休息时间。</p>
+        <p class="small muted">本次完成 ${summary.setsDone} / ${summary.totalSets} 组${summary.skippedCount ? '，跳过 ' + summary.skippedCount + ' 个动作' : ''} · 实际用时 ${summary.elapsedText}。你的真实感受会用于调整下一次训练的组数、强度和休息时间。</p>
         <div class="feedback-options">
           <button class="feedback-option" data-action="session-feedback" data-feedback="太轻松"><span class="feedback-title">${icon('flame', 17)} 太轻松</span><small>还有余力，下次可以增加 1 组或提高一点挑战。</small></button>
           <button class="feedback-option" data-action="session-feedback" data-feedback="适中"><span class="feedback-title">${icon('check', 17)} 适中</span><small>强度刚刚好，保持当前节奏继续积累。</small></button>
@@ -3041,10 +3397,20 @@
         </div>`;
       footerHtml = `<button class="btn btn-ghost" data-action="session-back">${icon('arrowRight', 14)} 返回训练</button>`;
     } else {
+      title = '训练完成';
+      const sum = session.summary || { setsDone: 0, totalSets: totalPlanSets(plan), exDone: 0, skippedCount: 0, skippedList: [], elapsedText: '00:00' };
+      const rate = sum.totalSets ? Math.round(sum.setsDone / sum.totalSets * 100) : 0;
       bodyHtml = `<div class="session-done">
           <div class="done-icon">${icon('check', 30)}</div>
           <h3>今天的训练完成了</h3>
-          <p>${esc(plan.title)} · 约 ${plan.duration} 分钟。${isFragment ? '碎片化训练同样算数，完成比强度更重要。' : '完成比完美更重要，你又为身体存下了一小笔能量。'}</p>
+          <p>${esc(plan.title)}。${isFragment ? '碎片化训练同样算数，完成比强度更重要。' : '完成比完美更重要，你又为身体存下了一小笔能量。'}</p>
+          <div class="done-stats">
+            <div><strong>${esc(sum.elapsedText)}</strong><small>实际用时</small></div>
+            <div><strong>${sum.setsDone}/${sum.totalSets}</strong><small>完成组数</small></div>
+            <div><strong>${sum.exDone}/${plan.exercises.length}</strong><small>完成动作</small></div>
+            <div><strong>${rate}%</strong><small>完成率</small></div>
+          </div>
+          ${sum.skippedList && sum.skippedList.length ? `<div class="skipped-list"><strong>跳过的动作</strong>${sum.skippedList.map(function (item) { return `<span>${esc(item.name)}（${esc(item.reason)}）</span>`; }).join('')}</div>` : ''}
           <div class="adjustment-card">
             <strong>你的反馈：${esc(session.feedback)}</strong><br>
             <span>${esc(session.resultNote)}</span>
@@ -3053,14 +3419,33 @@
       footerHtml = `<div class="right"><button class="btn btn-primary" data-action="close-session-done">${icon('check', 16)} 完成</button></div>`;
     }
 
-    openModal(`<div class="modal-card medium">
+    const modeBadge = session.stage === 'workout' ? (session.mode === 'guided' ? ' · 一步一练' : ' · 清单模式') : '';
+    openModal(`<div class="modal-card medium session-card">
       <div class="modal-header">
-        <div><h2 class="modal-title">${session.stage === 'done' ? '训练完成' : '正在训练'}</h2><p class="modal-subtitle">${esc(plan.title)} · ${esc(plan.focus || plan.badge || '')}</p></div>
+        <div><h2 class="modal-title">${title}</h2><p class="modal-subtitle">${esc(plan.title)} · ${esc(plan.focus || plan.badge || '')}${modeBadge}</p></div>
         <button class="modal-close" data-action="close-modal" aria-label="关闭">${icon('close', 16)}</button>
       </div>
       <div class="modal-body">${bodyHtml}</div>
       <div class="modal-footer">${footerHtml}</div>
     </div>`);
+  }
+
+  function buildSessionSummary(session) {
+    const plan = session.plan;
+    const skippedList = Object.keys(session.skipped).map(function (key) {
+      const i = Number(key);
+      return { name: plan.exercises[i] ? plan.exercises[i].name : '动作', reason: session.skipped[key] };
+    });
+    const exDone = plan.exercises.filter(function (_, i) { return (session.setsDone[i] || 0) >= getSetCount(plan.exercises[i]) && !session.skipped[i]; }).length;
+    return {
+      setsDone: donePlanSets(session),
+      totalSets: totalPlanSets(plan),
+      exDone: exDone,
+      skippedCount: skippedList.length,
+      skippedList: skippedList,
+      elapsedMs: Math.round(sessionElapsedMs(session)),
+      elapsedText: fmtElapsed(sessionElapsedMs(session))
+    };
   }
 
   function finishWorkoutSession(feedback) {
@@ -3078,7 +3463,8 @@
       clearInterval(sessionTimer);
       sessionTimer = null;
     }
-    const elapsedSeconds = Math.max(0, Math.floor((Date.now() - session.startTime) / 1000));
+    setSessionPaused(session, true);
+    session.summary = buildSessionSummary(session);
     state.training.adjustment = { mode: mapped.mode, feedback: feedback, note: mapped.note };
     state.training.logs[todayKey()] = {
       title: plan.title,
@@ -3086,14 +3472,49 @@
       duration: plan.duration,
       feedback: feedback,
       time: fmtTime(),
-      elapsedSeconds: elapsedSeconds,
-      isFragment: Boolean(plan.isFragment)
+      elapsedSeconds: Math.round(session.summary.elapsedMs / 1000),
+      isFragment: Boolean(plan.isFragment),
+      guided: {
+        mode: session.mode,
+        prepEnergy: session.prep.energy || '',
+        setsDone: session.summary.setsDone,
+        totalSets: session.summary.totalSets,
+        exercisesDone: session.summary.exDone,
+        skipped: session.summary.skippedList
+      }
     };
     saveState();
     session.stage = 'done';
     session.feedback = feedback;
     session.resultNote = mapped.note;
     renderSessionModal();
+  }
+
+  function completeCurrentSet(session) {
+    const i = session.exIndex;
+    const ex = session.plan.exercises[i];
+    const total = getSetCount(ex);
+    session.setsDone[i] = Math.min(total, (session.setsDone[i] || 0) + 1);
+    delete session.skipped[i];
+    session.skipArmed = false;
+    const restSec = parseRestSeconds(ex.rest);
+    if (restSec > 0) {
+      const doneAll = session.setsDone[i] >= total;
+      const isLast = i >= session.plan.exercises.length - 1;
+      session.rest = {
+        active: true, total: restSec, remaining: restSec,
+        label: doneAll ? (isLast ? '最后一组完成啦，休息一下再记录感受' : '这个动作完成了，喘口气准备下一个') : '第 ' + session.setsDone[i] + ' 组完成，休息 ' + restSec + ' 秒后做下一组'
+      };
+    }
+  }
+
+  function advanceExercise(session) {
+    if (session.exIndex < session.plan.exercises.length - 1) {
+      session.exIndex += 1;
+      session.skipArmed = false;
+      return true;
+    }
+    return false;
   }
 
   function getShareQuote() {
@@ -3918,12 +4339,12 @@
         break;
       case 'start-today-workout': {
         const plan = getTodayPlan();
-        openSessionModal(Object.assign({}, plan, { isFragment: false }));
+        openSessionModal(Object.assign({}, plan, { isFragment: false }), el.dataset.mode);
         break;
       }
       case 'start-plan': {
         const plan = getWeeklyPlan().find(function (day) { return day.dateKey === el.dataset.date; });
-        if (plan) openSessionModal(Object.assign({}, plan, { isFragment: false }));
+        if (plan) openSessionModal(Object.assign({}, plan, { isFragment: false }), el.dataset.mode);
         break;
       }
       case 'start-fragment': {
@@ -3941,28 +4362,117 @@
             isFragment: true,
             dateKey: todayKey(),
             weekday: ''
-          });
+          }, el.dataset.mode);
         }
         break;
       }
       case 'quick-feedback':
         applyQuickFeedback(el.dataset.feedback);
         break;
+      case 'session-prep':
+        if (ui.session) { ui.session.prep[el.dataset.field] = el.dataset.value; renderSessionModal(); }
+        break;
+      case 'session-mode': {
+        const s = ui.session; if (!s) break;
+        const next = el.dataset.mode;
+        if (next !== s.mode) {
+          if (next === 'list') { syncListFromGuided(s); s.mode = 'list'; }
+          else { syncGuidedFromList(s); s.mode = 'guided'; }
+          s.rest.active = false;
+          renderSessionModal();
+        }
+        break;
+      }
+      case 'session-start':
+        if (ui.session) {
+          const s = ui.session;
+          s.stage = 'workout'; s.exIndex = 0; s.rest.active = false;
+          if (s.mode === 'list') syncGuidedFromList(s);
+          s.startTime = Date.now(); s.pausedMs = 0; s.pauseStartedAt = null; s.paused = false;
+          renderSessionModal(); startSessionTimer();
+        }
+        break;
+      case 'session-pain-rest':
+        if (ui.session) {
+          const s = ui.session;
+          s.stageBeforeFeedback = 'prep';
+          if (s.mode === 'list') syncGuidedFromList(s); else syncListFromGuided(s);
+          s.summary = buildSessionSummary(s);
+          setSessionPaused(s, true);
+          if (sessionTimer) { clearInterval(sessionTimer); sessionTimer = null; }
+          s.stage = 'feedback'; renderSessionModal();
+        }
+        break;
+      case 'session-toggle-pause':
+        if (ui.session) { setSessionPaused(ui.session, !ui.session.paused); renderSessionModal(); }
+        break;
+      case 'session-complete-set':
+        if (ui.session) { completeCurrentSet(ui.session); renderSessionModal(); }
+        break;
+      case 'session-toggle-set': {
+        const s = ui.session; if (!s) break;
+        const i = s.exIndex, setIdx = Number(el.dataset.set), done = s.setsDone[i] || 0;
+        if (setIdx < done) { s.setsDone[i] = setIdx; s.rest.active = false; }
+        else if (setIdx === done) { completeCurrentSet(s); }
+        renderSessionModal();
+        break;
+      }
+      case 'session-next-ex': {
+        const s = ui.session; if (!s) break;
+        s.rest.active = false;
+        if (!advanceExercise(s)) {
+          s.stageBeforeFeedback = 'workout';
+          syncListFromGuided(s);
+          s.summary = buildSessionSummary(s);
+          setSessionPaused(s, true);
+          if (sessionTimer) { clearInterval(sessionTimer); sessionTimer = null; }
+          s.stage = 'feedback';
+        }
+        renderSessionModal();
+        break;
+      }
+      case 'session-prev-ex':
+        if (ui.session) { ui.session.exIndex = Math.max(0, ui.session.exIndex - 1); ui.session.rest.active = false; ui.session.skipArmed = false; renderSessionModal(); }
+        break;
+      case 'session-goto':
+        if (ui.session) { ui.session.exIndex = clamp(Number(el.dataset.index) || 0, 0, ui.session.plan.exercises.length - 1); ui.session.rest.active = false; ui.session.skipArmed = false; renderSessionModal(); }
+        break;
+      case 'session-skip-ex':
+        if (ui.session) { ui.session.skipArmed = true; renderSessionModal(); }
+        break;
+      case 'session-cancel-skip':
+        if (ui.session) { ui.session.skipArmed = false; renderSessionModal(); }
+        break;
+      case 'session-skip-reason':
+        if (ui.session) { const s = ui.session; s.skipped[s.exIndex] = el.dataset.reason; s.skipArmed = false; s.rest.active = false; renderSessionModal(); showToast('已跳过这个动作：' + el.dataset.reason + '，下次计划会注意'); }
+        break;
+      case 'session-skip-rest':
+        if (ui.session) { ui.session.rest.active = false; ui.session.rest.remaining = 0; renderSessionModal(); }
+        break;
+      case 'session-add-rest':
+        if (ui.session) { ui.session.rest.total += 15; ui.session.rest.remaining += 15; renderSessionModal(); }
+        break;
+      case 'session-toggle-guide':
+        if (ui.session) { const k = el.dataset.key; ui.session.guideOpen[k] = !ui.session.guideOpen[k]; renderSessionModal(); }
+        break;
       case 'session-finish':
         if (ui.session) {
-          ui.session.pausedElapsed = Math.max(0, Date.now() - ui.session.startTime);
-          if (sessionTimer) {
-            clearInterval(sessionTimer);
-            sessionTimer = null;
-          }
-          ui.session.stage = 'feedback';
+          const s = ui.session;
+          s.stageBeforeFeedback = s.stage === 'workout' ? 'workout' : 'prep';
+          if (s.mode === 'guided') syncListFromGuided(s); else syncGuidedFromList(s);
+          s.summary = buildSessionSummary(s);
+          setSessionPaused(s, true);
+          if (sessionTimer) { clearInterval(sessionTimer); sessionTimer = null; }
+          s.rest.active = false;
+          s.stage = 'feedback';
           renderSessionModal();
         }
         break;
       case 'session-back':
         if (ui.session) {
-          ui.session.stage = 'workout';
-          ui.session.startTime = Date.now() - (ui.session.pausedElapsed || 0);
+          const s = ui.session;
+          s.stage = s.stageBeforeFeedback === 'prep' ? 'prep' : 'workout';
+          if (s.stage === 'workout') setSessionPaused(s, false);
           renderSessionModal();
           startSessionTimer();
         }
@@ -4162,6 +4672,8 @@
       const index = Number(el.dataset.sessionIndex);
       if (el.checked) ui.session.completed.add(index);
       else ui.session.completed.delete(index);
+      if (el.checked) { ui.session.setsDone[index] = getSetCount(ui.session.plan.exercises[index]); delete ui.session.skipped[index]; }
+      else if (!ui.session.skipped[index]) ui.session.setsDone[index] = 0;
       const row = el.closest('.session-exercise');
       if (row) row.classList.toggle('done', el.checked);
       const fill = document.getElementById('session-progress-fill');
@@ -4170,6 +4682,20 @@
       const count = ui.session.completed.size;
       if (fill) fill.style.width = (total ? (count / total) * 100 : 0).toFixed(1) + '%';
       if (text) text.textContent = `已完成 ${count} / ${total} 个动作 · 按自己的呼吸节奏来`;
+    }
+    if (el.matches('.guide-check-input')) {
+      if (!ui.session) return;
+      ui.session.checks[el.dataset.exIndex + ':' + el.dataset.cueIndex] = el.checked;
+      const grow = el.closest('.guide-check');
+      if (grow) grow.classList.toggle('checked', el.checked);
+      return;
+    }
+    if (el.matches('.prep-check')) {
+      if (!ui.session) return;
+      ui.session.prep[el.dataset.prepField] = el.checked;
+      const prow = el.closest('.guide-check');
+      if (prow) prow.classList.toggle('checked', el.checked);
+      return;
     }
   });
 
