@@ -1443,6 +1443,18 @@
     return selected.slice(0, 7) + '-01';
   }
 
+  function getFirstTrainingDateKey(year, month) {
+    const activeDays = getActiveDayIndices(state.profile.daysPerWeek);
+    const totalDays = new Date(year, month + 1, 0).getDate();
+    for (let d = 1; d <= totalDays; d += 1) {
+      const weekdayIndex = (new Date(year, month, d).getDay() + 6) % 7;
+      if (activeDays.indexOf(weekdayIndex) !== -1) {
+        return year + '-' + pad2(month + 1) + '-' + pad2(d);
+      }
+    }
+    return year + '-' + pad2(month + 1) + '-01';
+  }
+
   function renderTrainingCalendar(selectedDateKey) {
     const cursorKey = getCalendarCursorKey();
     const cursor = parseKey(cursorKey);
@@ -1455,6 +1467,8 @@
     let completedCount = 0;
     let plannedCount = 0;
     let restCount = 0;
+    let duePlannedCount = 0;
+    let dueCompletedCount = 0;
     const cells = [];
     for (let i = 0; i < firstWeekday; i += 1) cells.push('<span class="cal-day cal-empty" aria-hidden="true"></span>');
     for (let dayNum = 1; dayNum <= daysInMonth; dayNum += 1) {
@@ -1464,7 +1478,15 @@
       const isSelected = dateKey === selectedDateKey;
       const isPast = dateKey < today;
       if (plan.completed) completedCount += 1;
-      if (plan.isRecovery) restCount += 1; else plannedCount += 1;
+      if (plan.isRecovery) {
+        restCount += 1;
+      } else {
+        plannedCount += 1;
+        if (dateKey <= today) {
+          duePlannedCount += 1;
+          if (plan.completed) dueCompletedCount += 1;
+        }
+      }
       const badgeText = plan.completed ? '已完成' : (plan.isRecovery ? '恢复' : plan.badge);
       const statusText = plan.completed ? '已完成' : (plan.isRecovery ? '恢复日' : '训练日 · ' + plan.badge);
       const classes = [
@@ -1482,7 +1504,8 @@
       </button>`);
     }
     while (cells.length % 7 !== 0) cells.push('<span class="cal-day cal-empty" aria-hidden="true"></span>');
-    const rate = plannedCount ? Math.min(100, Math.round(completedCount / plannedCount * 100)) : 0;
+    const rate = duePlannedCount ? Math.min(100, Math.round(dueCompletedCount / duePlannedCount * 100)) : null;
+    const rateText = rate === null ? '—' : rate + '%';
     return `<section class="card train-cal" aria-label="训练日历">
       <div class="train-cal-head">
         <button class="cal-nav-btn" data-action="cal-prev" aria-label="上个月">${icon('chevronLeft', 18)}</button>
@@ -1502,7 +1525,7 @@
           <span><i class="legend-swatch rest"></i>恢复日</span>
           <span><i class="legend-swatch today-ring"></i>今天</span>
         </div>
-        <p class="cal-stats"><span class="cal-nowrap">本月已完成 <strong>${completedCount}</strong> 天</span> · <span class="cal-nowrap">训练日 <strong>${plannedCount}</strong> 天</span> · <span class="cal-nowrap">恢复 <strong>${restCount}</strong> 天</span> · <span class="cal-nowrap">完成率 <strong>${rate}%</strong></span></p>
+        <p class="cal-stats"><span class="cal-nowrap">本月已完成 <strong>${completedCount}</strong> 天</span> · <span class="cal-nowrap">训练日 <strong>${plannedCount}</strong> 天</span> · <span class="cal-nowrap">恢复 <strong>${restCount}</strong> 天</span> · <span class="cal-nowrap">完成率 <strong>${rateText}</strong></span></p>
       </div>
     </section>`;
   }
@@ -1512,6 +1535,9 @@
       ui.selectedPlanDate = todayKey();
     }
     ui.selectedPlanDate = normalizeDateKey(ui.selectedPlanDate);
+    if (!ui.calendarCursor || String(ui.calendarCursor).slice(0, 7) !== ui.selectedPlanDate.slice(0, 7)) {
+      ui.calendarCursor = ui.selectedPlanDate.slice(0, 7) + '-01';
+    }
     const selected = getPlanForDate(ui.selectedPlanDate);
     const adjustment = state.training.adjustment || { mode: 'normal', feedback: '适中', note: '' };
     const activeDays = getActiveDayIndices(state.profile.daysPerWeek);
@@ -4416,7 +4442,13 @@
       case 'cal-next': {
         const cursor = parseKey(getCalendarCursorKey());
         const offset = action === 'cal-prev' ? -1 : 1;
-        ui.calendarCursor = toKey(new Date(cursor.getFullYear(), cursor.getMonth() + offset, 1));
+        const nextCursor = new Date(cursor.getFullYear(), cursor.getMonth() + offset, 1);
+        ui.calendarCursor = toKey(nextCursor);
+        const today = todayKey();
+        const isTodayMonth = toKey(nextCursor).slice(0, 7) === today.slice(0, 7);
+        ui.selectedPlanDate = isTodayMonth
+          ? today
+          : getFirstTrainingDateKey(nextCursor.getFullYear(), nextCursor.getMonth());
         renderApp(true);
         break;
       }

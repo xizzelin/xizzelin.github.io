@@ -4736,8 +4736,9 @@ textarea:focus-visible {
 .cal-day.is-done { background: var(--sage-soft); border-color: var(--sage); }
 .cal-day.is-done::after { content: "✓"; position: absolute; top: 5px; right: 6px; width: 16px; height: 16px; border-radius: 50%; background: var(--sage-dark); color: #fff; font-size: 10px; line-height: 16px; text-align: center; }
 .cal-day.is-done .cal-badge { color: var(--sage-deep); font-weight: 600; }
-.cal-day.is-today { box-shadow: 0 0 0 2px var(--sage-dark); }
-.cal-day.is-selected { border-color: var(--sage-dark); box-shadow: 0 0 0 2px rgba(104,123,101,.35); background: var(--surface); }
+.cal-day.is-selected { border-color: var(--sage-dark); box-shadow: none; background: var(--surface); }
+.cal-day.is-today,
+.cal-day.is-today.is-selected { box-shadow: 0 0 0 2px var(--sage-dark); }
 .cal-day.is-selected.is-plan { background: #fff; }
 .train-cal-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
 .cal-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11px; color: var(--muted); }
