@@ -2490,6 +2490,68 @@ textarea:focus-visible {
   font-weight: 500;
 }
 
+.ai-scan-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  color: var(--text-soft);
+  font-size: 12px;
+}
+
+.ai-scan-bar.ready {
+  background: var(--sage-soft);
+  border-color: rgba(104, 123, 101, 0.28);
+  color: var(--sage-deep);
+}
+
+.ai-scan-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  word-break: break-all;
+}
+
+.ai-settings-panel {
+  margin-bottom: 14px;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+}
+
+.ai-advanced summary {
+  cursor: pointer;
+  color: var(--text-soft);
+  font-size: 12px;
+  user-select: none;
+}
+
+.ai-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--sage-soft);
+  color: var(--sage-deep);
+  font-size: 11px;
+  font-weight: 500;
+  vertical-align: 1px;
+}
+
+.ai-badge.demo {
+  background: rgba(196, 160, 120, 0.18);
+  color: #8a6a45;
+}
+
 /* ---------- Cycle ---------- */
 
 .cycle-banner {

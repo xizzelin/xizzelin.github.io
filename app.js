@@ -2390,6 +2390,7 @@
           <button class="more-tile" data-view="posture"><span class="more-tile-icon">${icon('posture', 19)}</span><span><strong>体态评估</strong><small>轻量自评与改善方案</small></span></button>
           <button class="more-tile" data-view="coach"><span class="more-tile-icon">${icon('chat', 19)}</span><span><strong>AI 教练</strong><small>温柔 / 严格 / 闺蜜 / 专业</small></span></button>
           <button class="more-tile" data-action="open-settings"><span class="more-tile-icon">${icon('edit', 19)}</span><span><strong>编辑档案</strong><small>目标、训练与周期设置</small></span></button>
+          <button class="more-tile" data-action="open-ai-settings-modal"><span class="more-tile-icon">${icon('sparkles', 19)}</span><span><strong>AI 拍照识别</strong><small>华为云 MaaS 视觉模型设置</small></span></button>
           <button class="more-tile" data-action="open-share"><span class="more-tile-icon">${icon('share', 19)}</span><span><strong>分享卡片</strong><small>生成今日打卡图片</small></span></button>
           <button class="more-tile" data-action="show-about"><span class="more-tile-icon">${icon('book', 19)}</span><span><strong>关于与声明</strong><small>产品说明与健康边界</small></span></button>
         </div>
@@ -2406,7 +2407,7 @@
       <div class="modal-body">
         <div class="stack">
           <div class="notice soft">${icon('leaf', 15)}<span>以《中国居民膳食指南（2022）》为营养内容框架参考，结合周期化训练、女性生理周期、体态管理、身体数据追踪和 AI 陪伴。</span></div>
-          <p style="color:var(--text-soft);font-size:12.5px;line-height:1.75">当前版本是一个可离线运行的本地演示应用，包含个性化训练计划、拍照识别模拟、营养图表、生理周期管理、身体数据与照片对比、体态自评、AI 教练对话、打卡与分享卡片。所有数据仅保存在此浏览器的 localStorage 中，不会上传服务器。</p>
+          <p style="color:var(--text-soft);font-size:12.5px;line-height:1.75">当前版本是一个可离线运行的本地演示应用，包含个性化训练计划、拍照识别（可接入华为云 MaaS 视觉模型，未配置时使用示例模拟）、营养图表、生理周期管理、身体数据与照片对比、体态自评、AI 教练对话、打卡与分享卡片。除主动配置并触发的 AI 拍照识别外，所有数据仅保存在此浏览器的 localStorage 中，不会上传服务器。</p>
           <div class="notice warn">${icon('alert', 15)}<span>健康声明：本应用提供一般健康、运动与饮食参考，不构成医疗诊断或治疗建议；周期预测不可作为避孕依据。孕期/产后、未成年人、慢性病患者或有进食障碍史的用户，请在医生或注册营养师指导下使用。</span></div>
           <p class="help-text">版本：MVP v1.0 · 2026-12-19 · 轻塑 LumiFit 项目</p>
         </div>
@@ -2490,6 +2491,7 @@
         </div>
       </form>`;
     } else {
+      const aiOn = Boolean(aiConfig.apiKey);
       const uploadHtml = mm.previewUrl
         ? `<div class="upload-preview">
             <img src="${mm.previewUrl}" alt="已选择的餐食照片">
@@ -2498,23 +2500,37 @@
         : `<div class="upload-zone">
             ${icon('camera', 30)}
             <strong>上传一张餐食照片</strong>
-            <p>尽量俯拍、光线充足，最好包含餐具或手掌作为份量参照。正式版可接入多模态营养识别模型。</p>
-            <button class="btn btn-primary btn-sm" type="button" data-action="trigger-meal-photo">${icon('camera', 14)} 选择餐食照片</button>
+            <p>${aiOn ? '尽量俯拍、光线充足，最好包含餐具或手掌作为份量参照。照片会压缩后发送给视觉模型识别食物与热量。' : '尽量俯拍、光线充足，最好包含餐具或手掌作为份量参照。配置华为云 MaaS API Key 后可直接识别照片中的饮食与热量。'}</p>
+            <button class="btn btn-primary btn-sm" type="button" data-action="trigger-meal-photo">${icon('camera', 14)} 选择 / 拍摄餐食照片</button>
           </div>`;
+      const aiBarHtml = `<div class="ai-scan-bar ${aiOn ? 'ready' : ''}">
+          <span class="ai-scan-status">${icon('sparkles', 15)} ${aiOn ? `AI 识别已启用 · ${esc(aiConfig.model)}` : 'AI 识别未配置 · 当前为示例模拟'}</span>
+          <button class="link-btn" type="button" data-action="open-ai-settings">${icon('settings', 13)} ${aiOn ? '模型设置' : '配置华为云 API Key'}</button>
+        </div>
+        ${mm.showAiSettings ? aiSettingsFieldsHtml('meal') : ''}`;
       const sampleHtml = `<div class="sample-meals">
-          <span class="small muted" style="width:100%">没有照片？直接试试示例餐食：</span>
+          <span class="small muted" style="width:100%">没有照片或不想等 AI 识别？直接试试示例餐食：</span>
           ${FOOD_CATALOG.slice(0, 6).map(function (item, index) {
             return `<button class="sample-meal-btn" type="button" data-action="pick-sample-meal" data-index="${index}">${item.emoji} ${esc(item.name)}</button>`;
           }).join('')}
         </div>`;
       let resultHtml = '';
       if (mm.analyzing) {
-        resultHtml = `<div class="analyzing" style="margin-top:16px"><span class="spinner"></span><span>正在识别食材与份量，请稍等…</span></div>`;
+        resultHtml = `<div class="analyzing" style="margin-top:16px"><span class="spinner"></span><span>${mm.mode === 'ai' ? 'AI 正在识别食材与份量，请稍等…' : '正在估算食材与份量，请稍等…'}</span></div>`;
+      } else if (mm.error) {
+        resultHtml = `<div class="notice warn" style="margin-top:14px">${icon('alert', 15)}<span>识别失败：${esc(mm.error)}。你可以重试，或先用示例结果手动修改。</span></div>
+          <div class="form-actions" style="margin-top:12px">
+            ${mm.file ? `<button class="btn btn-primary btn-sm" type="button" data-action="retry-ai-meal">${icon('refresh', 14)} 重新识别</button>` : ''}
+            <button class="btn btn-secondary btn-sm" type="button" data-action="use-demo-meal">${icon('image', 14)} 使用示例结果</button>
+          </div>`;
       } else if (mm.result) {
+        const isAi = mm.result.source === 'ai';
         resultHtml = `<div class="scan-result">
           <div class="scan-result-head">
-            <div><strong>识别结果 · 请确认或修正</strong><div class="small muted">识别结果为估算，烹饪方式和实际份量会影响数值。</div></div>
-            <button class="link-btn" type="button" data-action="shuffle-sample-meal">${icon('refresh', 13)} 换一个示例</button>
+            <div><strong>${isAi ? '<span class="ai-badge">AI 识别</span>' : '<span class="ai-badge demo">示例估算</span>'}识别结果 · 请确认或修正</strong><div class="small muted">${isAi ? esc(mm.result.note || 'AI 估算仅供参考，烹饪方式和实际份量会影响数值。') : '示例结果为演示估算，烹饪方式和实际份量会影响数值。'}</div></div>
+            ${isAi
+              ? (mm.file ? `<button class="link-btn" type="button" data-action="retry-ai-meal">${icon('refresh', 13)} 重新识别</button>` : '')
+              : `<button class="link-btn" type="button" data-action="shuffle-sample-meal">${icon('refresh', 13)} 换一个示例</button>`}
           </div>
           <form id="meal-result-form">
             ${mealFormFields(mm.result, false)}
@@ -2525,9 +2541,12 @@
           </form>
         </div>`;
       } else {
-        resultHtml = `<div class="notice soft" style="margin-top:14px">${icon('info', 15)}<span>本演示版会用示例餐食模拟识别结果，识别后你可以修改食材、份量和营养数值。你的照片不会上传。</span></div>`;
+        resultHtml = aiOn
+          ? `<div class="notice soft" style="margin-top:14px">${icon('info', 15)}<span>选择照片后会压缩并发送给华为云 MaaS 视觉模型（${esc(aiConfig.model)}）识别，结果仅供参考，请确认或修正后保存。</span></div>`
+          : `<div class="notice soft" style="margin-top:14px">${icon('info', 15)}<span>当前未配置华为云 MaaS API Key，拍照后会使用示例餐食模拟识别结果；配置 Key 后即可真实识别照片中的食物与热量。</span></div>`;
       }
       bodyHtml = `<input id="meal-photo-input" type="file" accept="image/*" class="sr-only" aria-label="选择餐食照片">
+        ${aiBarHtml}
         ${uploadHtml}
         ${sampleHtml}
         ${resultHtml}`;
@@ -2535,7 +2554,7 @@
 
     openModal(`<div class="modal-card medium">
       <div class="modal-header">
-        <div><h2 class="modal-title">记录一餐</h2><p class="modal-subtitle">拍照识别为本地演示估算；你可以随时手动修正，数据只保存在本机。</p></div>
+        <div><h2 class="modal-title">记录一餐</h2><p class="modal-subtitle">拍照识别由 AI 估算（未配置 Key 时为示例模拟）；你可以随时手动修正，数据只保存在本机。</p></div>
         <button class="modal-close" data-action="close-modal" aria-label="关闭">${icon('close', 16)}</button>
       </div>
       <div class="modal-body">
@@ -2550,11 +2569,272 @@
     ui.mealModal = {
       tab: tab === 'manual' ? 'manual' : 'scan',
       previewUrl: null,
+      file: null,
       analyzing: false,
+      mode: 'demo',
       result: null,
+      error: '',
+      showAiSettings: false,
+      aiRequestId: 0,
       sampleIndex: Math.floor(Math.random() * FOOD_CATALOG.length)
     };
     renderMealModal();
+  }
+
+  /* ---------- AI 拍照识别（华为云 ModelArts Studio / MaaS，OpenAI 兼容接口） ---------- */
+
+  const AI_CONFIG_KEY = 'lumifit_ai_config_v1';
+  const AI_DEFAULT_CONFIG = {
+    baseUrl: 'https://api.modelarts-maas.com/v1',
+    apiKey: '',
+    model: 'qwen2.5-vl-72b-instruct'
+  };
+  const MEAL_AI_PROMPT = [
+    '你是一名营养师助手。请识别这张餐食照片中的食物，并估算这一餐（按照片中可见的总份量）的热量和营养素。',
+    '只输出一个 JSON 对象，不要输出任何其他文字，不要使用 Markdown 代码块。格式：',
+    '{"name":"餐食中文名称（简洁，如 番茄牛腩饭）","portion":"份量描述（如 1 盘约350克）","calories":整数,"protein":整数,"carbs":整数,"fat":整数,"groups":["类别"],"meal":"早餐或午餐或晚餐或加餐","note":"一句话说明估算依据"}',
+    '要求：',
+    '- calories、protein、carbs、fat 单位分别为 kcal 和克，取整数，基于中国常见食物成分和常见烹饪方式估算。',
+    '- groups 只能从 ["谷薯","蔬菜","水果","肉蛋","奶类","大豆坚果"] 中选择，至少 1 个。',
+    '- meal 根据食物种类推测最可能的餐次。',
+    '- 如果照片中没有可识别的食物，返回 {"error":"未识别到食物"}。'
+  ].join('\n');
+
+  function normalizeAiConfig(raw) {
+    const cfg = raw && typeof raw === 'object' ? raw : {};
+    return {
+      baseUrl: typeof cfg.baseUrl === 'string' && cfg.baseUrl.trim() ? cfg.baseUrl.trim().replace(/\/+$/, '') : AI_DEFAULT_CONFIG.baseUrl,
+      apiKey: typeof cfg.apiKey === 'string' ? cfg.apiKey.trim() : '',
+      model: typeof cfg.model === 'string' && cfg.model.trim() ? cfg.model.trim() : AI_DEFAULT_CONFIG.model
+    };
+  }
+
+  function loadAiConfig() {
+    try {
+      const raw = localStorage.getItem(AI_CONFIG_KEY);
+      return normalizeAiConfig(raw ? JSON.parse(raw) : null);
+    } catch (error) {
+      return normalizeAiConfig(null);
+    }
+  }
+
+  let aiConfig = loadAiConfig();
+
+  function saveAiConfig() {
+    try {
+      localStorage.setItem(AI_CONFIG_KEY, JSON.stringify(aiConfig));
+    } catch (error) {
+      // 隐私模式下仅当前页面生效
+    }
+  }
+
+  let mealAiRequestSeq = 0;
+
+  function fileToCompressedDataUrl(file, maxSize, quality) {
+    return new Promise(function (resolve, reject) {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = function () {
+        try {
+          const naturalW = img.naturalWidth || img.width;
+          const naturalH = img.naturalHeight || img.height;
+          if (!naturalW || !naturalH) throw new Error('图片尺寸无效');
+          const scale = Math.min(1, maxSize / Math.max(naturalW, naturalH));
+          const w = Math.max(1, Math.round(naturalW * scale));
+          const h = Math.max(1, Math.round(naturalH * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          URL.revokeObjectURL(url);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        } catch (error) {
+          URL.revokeObjectURL(url);
+          reject(error);
+        }
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error('图片读取失败，请换一张 JPG / PNG 照片'));
+      };
+      img.src = url;
+    });
+  }
+
+  function parseAiMealJson(text) {
+    if (!text) return null;
+    let s = String(text).trim();
+    s = s.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
+    const start = s.indexOf('{');
+    const end = s.lastIndexOf('}');
+    if (start === -1 || end === -1 || end <= start) return null;
+    const candidate = s.slice(start, end + 1);
+    try {
+      return JSON.parse(candidate);
+    } catch (error) {
+      try {
+        return JSON.parse(candidate.replace(/,\s*([}\]])/g, '$1'));
+      } catch (error2) {
+        return null;
+      }
+    }
+  }
+
+  function toSafeInt(value) {
+    const n = Math.round(Number(value));
+    if (!Number.isFinite(n) || n < 0) return 0;
+    return Math.min(n, 10000);
+  }
+
+  function normalizeAiMeal(parsed) {
+    const rawGroups = Array.isArray(parsed.groups) ? parsed.groups : [];
+    const groups = rawGroups.map(function (g) { return String(g).trim(); }).filter(function (g) { return FOOD_GROUPS.indexOf(g) !== -1; });
+    return {
+      name: String(parsed.name || '识别餐食').trim().slice(0, 40) || '识别餐食',
+      meal: MEAL_TYPES.indexOf(parsed.meal) !== -1 ? parsed.meal : defaultMealType(),
+      portion: String(parsed.portion || '1 份').trim().slice(0, 30) || '1 份',
+      calories: toSafeInt(parsed.calories),
+      protein: toSafeInt(parsed.protein),
+      carbs: toSafeInt(parsed.carbs),
+      fat: toSafeInt(parsed.fat),
+      groups: groups.length ? groups : ['谷薯'],
+      note: String(parsed.note || '').trim().slice(0, 120),
+      source: 'ai'
+    };
+  }
+
+  function extractHuaweiErrorMessage(data, raw) {
+    if (data) {
+      if (data.error && typeof data.error === 'object') {
+        const msg = data.error.message || data.error.msg || data.error.code;
+        if (msg) return String(msg);
+      }
+      if (typeof data.error === 'string' && data.error) return data.error;
+      if (data.error_msg) return String(data.error_msg);
+      if (data.message) return String(data.message);
+      if (data.msg) return String(data.msg);
+    }
+    if (raw) return String(raw).slice(0, 160);
+    return '未知错误';
+  }
+
+  function requestMealVision(imageUrl) {
+    const controller = new AbortController();
+    const timer = window.setTimeout(function () { controller.abort(); }, 60000);
+    return fetch(aiConfig.baseUrl + '/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + aiConfig.apiKey
+      },
+      body: JSON.stringify({
+        model: aiConfig.model,
+        temperature: 0.1,
+        stream: false,
+        messages: [{
+          role: 'user',
+          content: [
+            { type: 'image_url', image_url: { url: imageUrl } },
+            { type: 'text', text: MEAL_AI_PROMPT }
+          ]
+        }]
+      }),
+      signal: controller.signal
+    }).then(function (response) {
+      return response.text().then(function (raw) {
+        window.clearTimeout(timer);
+        let data = null;
+        try { data = raw ? JSON.parse(raw) : null; } catch (error) { data = null; }
+        return { ok: response.ok, status: response.status, data: data, raw: raw };
+      });
+    }, function (error) {
+      window.clearTimeout(timer);
+      throw error;
+    });
+  }
+
+  function analyzeMealPhotoWithAI(file) {
+    if (!ui.mealModal) return;
+    const requestId = ++mealAiRequestSeq;
+    ui.mealModal.aiRequestId = requestId;
+    ui.mealModal.analyzing = true;
+    ui.mealModal.mode = 'ai';
+    ui.mealModal.error = '';
+    ui.mealModal.result = null;
+    renderMealModal();
+    if (mealAnalysisTimer) {
+      clearTimeout(mealAnalysisTimer);
+      mealAnalysisTimer = null;
+    }
+    if (!aiConfig.apiKey) {
+      ui.mealModal.analyzing = false;
+      ui.mealModal.error = '还没有配置华为云 MaaS API Key';
+      renderMealModal();
+      return;
+    }
+    fileToCompressedDataUrl(file, 1024, 0.82).then(function (dataUrl) {
+      const base64 = dataUrl.replace(/^data:image\/[a-zA-Z0-9.+-]+;base64,/, '');
+      return requestMealVision(dataUrl).then(function (first) {
+        // 部分视觉模型要求 image_url 为纯 base64：遇到 400 时自动用纯 base64 重试一次
+        if (!first.ok && first.status === 400) {
+          return requestMealVision(base64);
+        }
+        return first;
+      });
+    }).then(function (result) {
+      if (!result.ok) {
+        throw new Error('模型接口返回错误（' + result.status + '）：' + extractHuaweiErrorMessage(result.data, result.raw));
+      }
+      const message = result.data && result.data.choices && result.data.choices[0] && result.data.choices[0].message;
+      const content = message ? message.content : '';
+      const text = Array.isArray(content) ? content.map(function (part) { return part && part.text ? part.text : ''; }).join('') : String(content || '');
+      const parsed = parseAiMealJson(text);
+      if (parsed && parsed.error) throw new Error(String(parsed.error));
+      if (!parsed || !parsed.name) throw new Error('模型返回内容无法解析为餐食信息');
+      if (!ui.mealModal || !ui.mealModal.tab || ui.mealModal.aiRequestId !== requestId) return;
+      ui.mealModal.analyzing = false;
+      ui.mealModal.error = '';
+      ui.mealModal.result = normalizeAiMeal(parsed);
+      renderMealModal();
+      showToast('AI 已完成识别，请确认或修正份量', 'success');
+    }).catch(function (error) {
+      if (!ui.mealModal || ui.mealModal.aiRequestId !== requestId) return;
+      ui.mealModal.analyzing = false;
+      ui.mealModal.result = null;
+      if (error && error.name === 'AbortError') {
+        ui.mealModal.error = '识别超时，请检查网络后重试';
+      } else if (error instanceof TypeError) {
+        ui.mealModal.error = '网络请求失败，请检查网络或接口地址是否正确';
+      } else {
+        ui.mealModal.error = (error && error.message) ? error.message : '识别失败';
+      }
+      renderMealModal();
+      showToast('拍照识别失败，可重试或使用示例结果', 'warn');
+    });
+  }
+
+  function runDemoMealEstimate() {
+    if (!ui.mealModal) return;
+    const requestId = ++mealAiRequestSeq;
+    ui.mealModal.aiRequestId = requestId;
+    ui.mealModal.analyzing = true;
+    ui.mealModal.mode = 'demo';
+    ui.mealModal.error = '';
+    ui.mealModal.result = null;
+    renderMealModal();
+    if (mealAnalysisTimer) clearTimeout(mealAnalysisTimer);
+    mealAnalysisTimer = window.setTimeout(function () {
+      if (!ui.mealModal || ui.mealModal.tab !== 'scan' || ui.mealModal.aiRequestId !== requestId) return;
+      const item = FOOD_CATALOG[ui.mealModal.sampleIndex % FOOD_CATALOG.length];
+      ui.mealModal.sampleIndex += 1;
+      ui.mealModal.analyzing = false;
+      ui.mealModal.result = Object.assign({}, item, { groups: item.groups.slice(), source: 'demo', note: '' });
+      renderMealModal();
+      showToast('已完成示例估算，请确认或修改份量', 'info');
+    }, 900);
   }
 
   function handleMealPhoto(file) {
@@ -2565,19 +2845,56 @@
     }
     if (ui.mealModal.previewUrl) URL.revokeObjectURL(ui.mealModal.previewUrl);
     ui.mealModal.previewUrl = URL.createObjectURL(file);
-    ui.mealModal.analyzing = true;
+    ui.mealModal.file = file;
     ui.mealModal.result = null;
-    renderMealModal();
-    if (mealAnalysisTimer) clearTimeout(mealAnalysisTimer);
-    mealAnalysisTimer = window.setTimeout(function () {
-      if (!ui.mealModal || ui.mealModal.tab !== 'scan') return;
-      const item = FOOD_CATALOG[ui.mealModal.sampleIndex % FOOD_CATALOG.length];
-      ui.mealModal.sampleIndex += 1;
-      ui.mealModal.analyzing = false;
-      ui.mealModal.result = Object.assign({}, item, { groups: item.groups.slice() });
-      renderMealModal();
-      showToast('已完成餐食估算，请确认或修改份量', 'info');
-    }, 900);
+    ui.mealModal.error = '';
+    ui.mealModal.showAiSettings = false;
+    if (aiConfig.apiKey) {
+      analyzeMealPhotoWithAI(file);
+    } else {
+      runDemoMealEstimate();
+    }
+  }
+
+  function aiSettingsFieldsHtml(context) {
+    return `<div class="ai-settings-panel">
+        <div class="notice soft">${icon('shield', 15)}<span>API Key 只保存在你本机浏览器（localStorage），仅在你点击识别时随请求直接发送给华为云，不经过本应用服务器。建议创建专用 API Key，不要填写主账号的永久 AK/SK。</span></div>
+        <div class="field" style="margin-top:12px"><label for="ai-api-key">API Key</label>
+          <input class="input" id="ai-api-key" type="password" autocomplete="off" spellcheck="false" placeholder="在华为云控制台 ModelArts Studio → API Key 中创建" value="${esc(aiConfig.apiKey)}">
+        </div>
+        <div class="field" style="margin-top:12px"><label for="ai-model">视觉模型名称 / ID</label>
+          <input class="input" id="ai-model" type="text" autocomplete="off" spellcheck="false" list="ai-model-options" placeholder="例如 qwen2.5-vl-72b-instruct" value="${esc(aiConfig.model)}">
+          <datalist id="ai-model-options">
+            <option value="qwen2.5-vl-72b-instruct"></option>
+            <option value="qwen2.5-vl-32b-instruct"></option>
+            <option value="qwen2.5-vl-7b-instruct"></option>
+          </datalist>
+          <p class="help-text" style="margin-top:6px">模型 ID 以华为云控制台里显示的为准，可随时在这里修改。</p>
+        </div>
+        <details class="ai-advanced" style="margin-top:10px"${context === 'modal' ? ' open' : ''}>
+          <summary>高级：接口地址（Base URL）</summary>
+          <div class="field" style="margin-top:8px"><label for="ai-base-url">Base URL</label>
+            <input class="input" id="ai-base-url" type="text" autocomplete="off" spellcheck="false" value="${esc(aiConfig.baseUrl)}">
+            <p class="help-text" style="margin-top:6px">默认 https://api.modelarts-maas.com/v1 ，一般无需修改；如使用自建 OpenAI 兼容推理服务可在此替换。</p>
+          </div>
+        </details>
+        <div class="form-actions" style="margin-top:14px">
+          <button class="btn btn-ghost btn-sm" type="button" data-action="clear-ai-key" data-ai-context="${context}">清除 Key</button>
+          <button class="btn btn-primary btn-sm" type="button" data-action="save-ai-settings" data-ai-context="${context}">${icon('check', 14)} 保存设置</button>
+        </div>
+      </div>`;
+  }
+
+  function openAiSettingsModal() {
+    openModal(`<div class="modal-card medium">
+      <div class="modal-header">
+        <div><h2 class="modal-title">AI 拍照识别设置</h2><p class="modal-subtitle">接入华为云 ModelArts Studio（MaaS）视觉模型</p></div>
+        <button class="modal-close" data-action="close-modal" aria-label="关闭">${icon('close', 16)}</button>
+      </div>
+      <div class="modal-body">
+        ${aiSettingsFieldsHtml('modal')}
+      </div>
+    </div>`);
   }
 
   function saveMealForm(form) {
@@ -3431,10 +3748,85 @@
         const item = FOOD_CATALOG[ui.mealModal.sampleIndex % FOOD_CATALOG.length];
         ui.mealModal.sampleIndex += 1;
         ui.mealModal.analyzing = false;
-        ui.mealModal.result = Object.assign({}, item, { groups: item.groups.slice() });
+        ui.mealModal.error = '';
+        ui.mealModal.result = Object.assign({}, item, { groups: item.groups.slice(), source: 'demo', note: '' });
         renderMealModal();
         break;
       }
+      case 'open-ai-settings':
+        if (ui.mealModal) {
+          ui.mealModal.showAiSettings = !ui.mealModal.showAiSettings;
+          renderMealModal();
+        }
+        break;
+      case 'open-ai-settings-modal':
+        openAiSettingsModal();
+        break;
+      case 'save-ai-settings': {
+        const keyEl = document.getElementById('ai-api-key');
+        const modelEl = document.getElementById('ai-model');
+        const baseEl = document.getElementById('ai-base-url');
+        const key = keyEl ? keyEl.value.trim() : '';
+        const model = modelEl ? modelEl.value.trim() : '';
+        let base = baseEl ? baseEl.value.trim() : '';
+        if (!base) base = AI_DEFAULT_CONFIG.baseUrl;
+        if (!/^https?:\/\//i.test(base)) {
+          showToast('接口地址需以 http:// 或 https:// 开头', 'warn');
+          return;
+        }
+        base = base.replace(/\/+$/, '');
+        if (key && !model) {
+          showToast('请填写视觉模型名称 / ID（以华为云控制台为准）', 'warn');
+          return;
+        }
+        aiConfig = {
+          baseUrl: base,
+          apiKey: key,
+          model: model || AI_DEFAULT_CONFIG.model
+        };
+        saveAiConfig();
+        if (el.dataset.aiContext === 'meal' && ui.mealModal) {
+          ui.mealModal.showAiSettings = false;
+          ui.mealModal.error = '';
+          renderMealModal();
+        } else {
+          closeModal();
+        }
+        showToast(key ? `已保存 AI 识别设置 · ${aiConfig.model}` : '未填写 API Key，拍照识别将使用示例模拟', key ? 'success' : 'info');
+        break;
+      }
+      case 'clear-ai-key': {
+        aiConfig = normalizeAiConfig({ baseUrl: aiConfig.baseUrl, model: aiConfig.model, apiKey: '' });
+        saveAiConfig();
+        if (el.dataset.aiContext === 'meal' && ui.mealModal) {
+          ui.mealModal.showAiSettings = true;
+          ui.mealModal.error = '';
+          renderMealModal();
+        } else if (el.dataset.aiContext === 'modal') {
+          openAiSettingsModal();
+        } else {
+          const keyEl = document.getElementById('ai-api-key');
+          if (keyEl) keyEl.value = '';
+        }
+        showToast('已清除 API Key，拍照识别将使用示例模拟', 'info');
+        break;
+      }
+      case 'retry-ai-meal':
+        if (ui.mealModal && ui.mealModal.file) {
+          if (!aiConfig.apiKey) {
+            ui.mealModal.showAiSettings = true;
+            renderMealModal();
+            showToast('请先配置华为云 MaaS API Key', 'warn');
+          } else {
+            analyzeMealPhotoWithAI(ui.mealModal.file);
+          }
+        }
+        break;
+      case 'use-demo-meal':
+        if (!ui.mealModal) return;
+        ui.mealModal.error = '';
+        runDemoMealEstimate();
+        break;
       case 'delete-meal': {
         const id = el.dataset.id;
         const key = todayKey();
@@ -3793,6 +4185,9 @@
     const totals = getMealTotals(SAMPLE_MEALS);
     check('sample totals', totals.calories === 890 && totals.protein === 61);
     check('streak', getStreak() >= 4);
+    const parsedAiMeal = parseAiMealJson('```json\n{"name":"鸡胸肉沙拉","portion":"1 份","calories":420,"protein":35,"carbs":30,"fat":15,"groups":["肉蛋","蔬菜"],"meal":"午餐"}\n```');
+    const normalizedAiMeal = parsedAiMeal ? normalizeAiMeal(parsedAiMeal) : null;
+    check('ai meal parse', Boolean(normalizedAiMeal && normalizedAiMeal.name === '鸡胸肉沙拉' && normalizedAiMeal.calories === 420 && normalizedAiMeal.groups.length === 2));
     const renders = [viewToday, viewTraining, viewDiet, viewCycle, viewBody, viewPosture, viewCoach];
     check('view renders', renders.every(function (renderer) {
       const html = renderer();
