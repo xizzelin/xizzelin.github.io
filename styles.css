@@ -2278,11 +2278,30 @@ textarea:focus-visible {
 
 .recipe-visual {
   position: relative;
-  height: 122px;
+  height: 150px;
   display: grid;
   place-items: center;
   overflow: hidden;
   color: #7E6039;
+}
+
+.recipe-visual .recipe-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  z-index: 1;
+}
+
+.recipe-visual.has-photo .recipe-emoji {
+  display: none;
+}
+
+.recipe-visual.has-photo::before,
+.recipe-visual.has-photo::after {
+  display: none;
 }
 
 .recipe-visual .recipe-emoji {

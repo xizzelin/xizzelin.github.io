@@ -214,12 +214,12 @@
   ];
 
   const RECIPES = [
-    { id: 'r1', name: '香煎鸡胸藜麦沙拉', desc: '鸡胸肉煎香切片，搭配藜麦、圣女果和生菜，油醋汁少量即可。', calories: 480, protein: 38, minutes: 15, tags: ['高蛋白', '减脂', '15分钟'], category: '减脂', emoji: '🥗', bg: 'linear-gradient(135deg,#E4F0EE,#F8ECEA)' },
-    { id: 'r2', name: '番茄虾仁豆腐煲', desc: '番茄酸甜打底，加入虾仁和嫩豆腐，暖胃又有饱腹感。', calories: 360, protein: 32, minutes: 18, tags: ['高蛋白', '暖食', '经期友好'], category: '经期', emoji: '🍲', bg: 'linear-gradient(135deg,#F8ECEA,#F6EEE2)' },
-    { id: 'r3', name: '燕麦酸奶莓果碗', desc: '无糖酸奶搭配燕麦、蓝莓和少量坚果碎，5 分钟就能完成。', calories: 320, protein: 18, minutes: 5, tags: ['快手', '早餐', '高纤维'], category: '快手', emoji: '🥣', bg: 'linear-gradient(135deg,#F6EEE2,#E4F0EE)' },
-    { id: 'r4', name: '牛油果鸡蛋全麦吐司', desc: '全麦吐司铺上牛油果泥和水煮蛋，撒黑胡椒，简单又顶饱。', calories: 390, protein: 22, minutes: 8, tags: ['快手', '早餐', '10分钟'], category: '快手', emoji: '🥑', bg: 'linear-gradient(135deg,#E4F0EE,#F6EEE2)' },
-    { id: 'r5', name: '彩椒牛肉荞麦便当', desc: '瘦牛肉配彩椒和荞麦面，适合作为工作日减脂便当。', calories: 520, protein: 35, minutes: 20, tags: ['减脂便当', '高蛋白', '工作日'], category: '减脂', emoji: '🍱', bg: 'linear-gradient(135deg,#F8ECEA,#F3EEE8)' },
-    { id: 'r6', name: '南瓜小米粥配蒸蛋', desc: '温热软糯的南瓜小米粥搭配滑嫩蒸蛋，经期或胃口弱时很合适。', calories: 300, protein: 17, minutes: 20, tags: ['暖胃', '经期友好', '轻负担'], category: '经期', emoji: '🎃', bg: 'linear-gradient(135deg,#F6EEE2,#F8EFE6)' }
+    { id: 'r1', name: '香煎鸡胸藜麦沙拉', desc: '鸡胸肉煎香切片，搭配藜麦、圣女果和生菜，油醋汁少量即可。', calories: 480, protein: 38, minutes: 15, tags: ['高蛋白', '减脂', '15分钟'], category: '减脂', emoji: '🥗', bg: 'linear-gradient(135deg,#E4F0EE,#F8ECEA)', image: 'images/recipes/r1.jpg', imageAlt: '香煎鸡胸藜麦沙拉：香煎鸡胸肉配藜麦、圣女果与生菜' },
+    { id: 'r2', name: '番茄虾仁豆腐煲', desc: '番茄酸甜打底，加入虾仁和嫩豆腐，暖胃又有饱腹感。', calories: 360, protein: 32, minutes: 18, tags: ['高蛋白', '暖食', '经期友好'], category: '经期', emoji: '🍲', bg: 'linear-gradient(135deg,#F8ECEA,#F6EEE2)', image: 'images/recipes/r2.jpg', imageAlt: '番茄虾仁豆腐煲：番茄汤底炖虾仁与嫩豆腐' },
+    { id: 'r3', name: '燕麦酸奶莓果碗', desc: '无糖酸奶搭配燕麦、蓝莓和少量坚果碎，5 分钟就能完成。', calories: 320, protein: 18, minutes: 5, tags: ['快手', '早餐', '高纤维'], category: '快手', emoji: '🥣', bg: 'linear-gradient(135deg,#F6EEE2,#E4F0EE)', image: 'images/recipes/r3.jpg', imageAlt: '燕麦酸奶莓果碗：无糖酸奶配燕麦、蓝莓与坚果碎' },
+    { id: 'r4', name: '牛油果鸡蛋全麦吐司', desc: '全麦吐司铺上牛油果泥和水煮蛋，撒黑胡椒，简单又顶饱。', calories: 390, protein: 22, minutes: 8, tags: ['快手', '早餐', '10分钟'], category: '快手', emoji: '🥑', bg: 'linear-gradient(135deg,#E4F0EE,#F6EEE2)', image: 'images/recipes/r4.jpg', imageAlt: '牛油果鸡蛋全麦吐司：全麦吐司配牛油果泥与水煮蛋' },
+    { id: 'r5', name: '彩椒牛肉荞麦便当', desc: '瘦牛肉配彩椒和荞麦面，适合作为工作日减脂便当。', calories: 520, protein: 35, minutes: 20, tags: ['减脂便当', '高蛋白', '工作日'], category: '减脂', emoji: '🍱', bg: 'linear-gradient(135deg,#F8ECEA,#F3EEE8)', image: 'images/recipes/r5.jpg', imageAlt: '彩椒牛肉荞麦便当：彩椒炒瘦牛肉配荞麦面便当' },
+    { id: 'r6', name: '南瓜小米粥配蒸蛋', desc: '温热软糯的南瓜小米粥搭配滑嫩蒸蛋，经期或胃口弱时很合适。', calories: 300, protein: 17, minutes: 20, tags: ['暖胃', '经期友好', '轻负担'], category: '经期', emoji: '🎃', bg: 'linear-gradient(135deg,#F6EEE2,#F8EFE6)', image: 'images/recipes/r6.jpg', imageAlt: '南瓜小米粥配蒸蛋：南瓜小米粥搭配滑嫩蒸蛋' }
   ];
 
   const EATING_GUIDES = [
@@ -1688,7 +1688,7 @@
         <div class="recipe-grid">
           ${filtered.map(function (recipe) {
             return `<article class="recipe-card">
-              <div class="recipe-visual" style="background:${recipe.bg}"><span class="recipe-emoji" aria-hidden="true">${recipe.emoji}</span></div>
+              <div class="recipe-visual has-photo" style="background:${recipe.bg}"><img class="recipe-img" src="${recipe.image}" alt="${esc(recipe.imageAlt || recipe.name)}" loading="lazy" onerror="this.style.display='none';this.parentNode.classList.remove('has-photo')"><span class="recipe-emoji" aria-hidden="true">${recipe.emoji}</span></div>
               <div class="recipe-body">
                 <h4>${esc(recipe.name)}</h4>
                 <p>${esc(recipe.desc)}</p>
@@ -4932,6 +4932,8 @@
     const params = new URLSearchParams(window.location.search);
     const requestedView = params.get('view');
     if (requestedView && VIEW_META[requestedView]) ui.view = requestedView;
+    const requestedTab = params.get('tab');
+    if (requestedTab === 'recipes' || requestedTab === 'record') ui.dietTab = requestedTab;
     if (SELF_TEST_MODE) {
       window.__LUMIFIT_SELFTEST__ = true;
       state = createSeedState();
